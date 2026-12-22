@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JKW Trial Notebook</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://sheets.googleapis.com https://oauth2.googleapis.com; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; frame-src https://drive.google.com https://docs.google.com; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trial Notebook">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1c2230;--muted:#5d6676;--line:#dcd9d0;--accent:#1f3a5f;--gold:#a8842c;--ok:#2e7d4f;--warn:#b26a00;--bad:#b3261e;--chip:#eef1f6;--focus:#2b6cb0;--shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.05)}
+[data-theme=dark]{--bg:#12151b;--panel:#1b2029;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2c3340;--accent:#8fb3e8;--gold:#d8b25a;--ok:#5ec48a;--warn:#f0a83a;--bad:#ff7a70;--chip:#252c38;--focus:#8fb3e8;--shadow:none}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:var(--accent);color:#fff;position:sticky;top:0;z-index:20}
+[data-theme=dark] header{background:#0c1a2e}
+header .title{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;font-size:15px}
+header .title small{display:block;font-weight:400;opacity:.8;font-size:12px}
+header input{flex:0 1 260px;min-width:0;border:0;border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.16);color:#fff}
+header input::placeholder{color:rgba(255,255,255,.75)}
+.hbtn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.hbtn.gold{background:var(--gold);color:#111;font-weight:650}
+#sync{font-size:12px;opacity:.9;white-space:nowrap}
+#body{display:grid;grid-template-columns:210px 1fr;min-height:0}
+#body.split{grid-template-columns:210px 1fr 420px}
+nav{border-right:1px solid var(--line);overflow:auto;padding:8px;background:var(--panel)}
+nav button{display:flex;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--ink);gap:8px;align-items:center}
+nav button.on{background:var(--chip);font-weight:650;color:var(--accent)}
+nav .sep{height:1px;background:var(--line);margin:8px 4px}
+main,aside{overflow:auto;padding:16px 18px 90px;min-width:0}
+aside{border-left:1px solid var(--line);background:var(--panel);display:none}
+#body.split aside{display:block}
+h1{font-size:22px;margin:0 0 12px}
+h2{font-size:17px;margin:22px 0 8px;color:var(--accent)}
+h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;box-shadow:var(--shadow)}
+.card.tap{cursor:pointer}
+.row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:22px}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 9px;font-size:13px;margin:2px 4px 2px 0;cursor:pointer;border:0;color:var(--ink)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.chip.acc{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 12px;cursor:pointer;min-height:40px}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=dark] .btn.pri{color:#0c1a2e}
+.btn.sm{padding:4px 9px;min-height:32px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.tools input,.tools select{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 10px;min-height:40px}
+.big{font-size:19px;line-height:1.4}
+.theme{font-size:17px;border-left:4px solid var(--gold);padding-left:12px;margin:8px 0}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:4px 12px}
+.kv div:nth-child(odd){color:var(--muted);font-size:14px}
+.check{width:26px;height:26px;border:2px solid var(--line);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;background:var(--panel);font-size:16px;line-height:1}
+.check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.q{white-space:pre-wrap}
+.ans{color:var(--muted);font-size:14px;white-space:pre-wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--panel);padding:8px 12px;cursor:pointer;min-height:40px}
+.seg button.on{background:var(--accent);color:#fff}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.t td.num{text-align:right;white-space:nowrap}
+.date{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:14px;min-width:92px}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:50;align-items:flex-end;justify-content:center}
+#modal.on{display:flex}
+#modal .sheet{background:var(--panel);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:760px){#modal{align-items:center}#modal .sheet{border-radius:16px}}
+.f{display:block;margin:0 0 10px}
+.f span{display:block;font-size:13px;color:var(--muted);margin-bottom:3px}
+.f input,.f select,.f textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:9px 10px}
+.f textarea{min-height:84px;resize:vertical}
+#fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;background:var(--gold);color:#111;font-weight:700;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+@media(min-width:760px){#fab{bottom:20px}}
+#tabbar{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#222;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:60;max-width:90vw}
+.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.stat-Proved,.stat-Admitted,.stat-Verified,.stat-Stipulated,.stat-Granted,.stat-Given,.stat-Agreed{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.stat-At-risk,.stat-Re-verify,.stat-Offered,.stat-Disputed,.stat-Reserved,.stat-Admitted-in-part,.stat-Granted-in-part,.stat-Partly{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.stat-Excluded,.stat-Denied,.stat-Unverified,.stat-Refused,.stat-Withdrawn{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.seat{min-height:110px}
+@media(max-width:759px){
+ #body,#body.split{grid-template-columns:1fr}
+ nav{display:none}
+ aside{display:none!important}
+ main{padding:12px 12px 140px}
+ header input{display:none}
+ header.searching input{display:block;flex:1}
+ header.searching .title{display:none}
+ #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:25;padding-bottom:env(safe-area-inset-bottom)}
+ #tabbar button{flex:1;border:0;background:none;padding:8px 2px 9px;font-size:11.5px;color:var(--muted);cursor:pointer}
+ #tabbar button.on{color:var(--accent);font-weight:650}
+ #tabbar i{display:block;font-style:normal;font-size:19px}
+ .kv{grid-template-columns:1fr}
+ .kv div:nth-child(odd){margin-top:6px}
+ .hide-sm{display:none}
+}
+@media(min-width:760px){.show-sm{display:none}}
+#viewer{position:fixed;z-index:40;background:var(--panel);display:none;flex-direction:column;border-left:1px solid var(--line)}
+body.viewing #viewer{display:flex}
+#viewer .vbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
+#viewer .vtitle{flex:1;min-width:120px;font-size:14px;line-height:1.25}
+#viewer .vtitle b{font-size:16px}
+#viewer .vstat{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#vbody{flex:1;overflow:auto;background:#525659;-webkit-overflow-scrolling:touch;position:relative}
+#vbody .pg{margin:10px auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);display:block}
+#vbody .msg{color:#eee;padding:30px 20px;text-align:center}
+#vbody .msg .btn{color:var(--ink)}
+#vbody iframe{width:100%;height:100%;border:0;background:#fff}
+#vbody img.full{max-width:100%;display:block;margin:10px auto}
+#vbody .flist{background:var(--panel);margin:10px;border-radius:12px}
+#vpill{position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:31;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:12px 16px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none;cursor:pointer;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme=dark] #vpill{color:#0c1a2e}
+body.has-ex:not(.viewing) #vpill{display:block}
+@media(min-width:1000px){
+ #viewer{top:var(--hdr,52px);right:0;bottom:0;width:var(--vw,48vw);box-shadow:-4px 0 14px rgba(0,0,0,.12)}
+ body.viewing #body{padding-right:var(--vw,48vw)}
+ body.viewing #body.split aside{display:none}
+ body.viewing #body.split{grid-template-columns:210px 1fr}
+ body.viewing #fab{right:calc(var(--vw,48vw) + 16px)}
+ #vpill{bottom:20px;left:auto;right:150px}
+ .narrow-only{display:none}
+}
+@media(max-width:999px){
+ #viewer{inset:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ body.viewing #fab,body.viewing #tabbar{display:none}
+ .wide-only{display:none}
+}
+@media print{#viewer,#vpill{display:none!important}}
+@media print{header,nav,aside,#fab,#tabbar,.tools,.btn,.noprint{display:none!important}#body{display:block}main{overflow:visible;padding:0}body{background:#fff;color:#000;font:12pt "Times New Roman",serif}.card{box-shadow:none;border:0;border-bottom:1px solid #ccc;border-radius:0}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="hdr">
+  <button class="hbtn" id="backBtn" title="Cases" onclick="goCases()">☰</button>
+  <div class="title" id="title">JKW Trial Notebook<small id="subtitle"></small></div>
+  <input id="q" type="search" placeholder="Search this case" autocomplete="off">
+  <button class="hbtn show-sm" onclick="toggleSearch()" title="Search">🔍</button>
+  <span id="sync"></span>
+  <button class="hbtn hide-sm" id="splitBtn" onclick="toggleSplit()" title="Side panel">⇆</button>
+  <button class="hbtn" id="exBtn" onclick="toggleViewer()" title="Show or hide the open exhibit" style="display:none">📎</button>
+  <button class="hbtn" onclick="openMenu()" title="More">⋯</button>
+ </header>
+ <div id="body">
+  <nav id="nav"></nav>
+  <main id="main"><div class="empty">Loading…</div></main>
+  <aside id="aside"></aside>
+ </div>
+</div>
+<button id="fab" onclick="openObjections()" style="display:none">⚖ Objection</button>
+<div id="tabbar"></div>
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="viewer" aria-label="Exhibit viewer">
+ <div class="vbar">
+  <button class="btn sm pri narrow-only" onclick="hideViewer()">‹ Notebook</button>
+  <div class="vtitle" id="vtitle"></div>
+  <button class="btn sm" onclick="stepExhibit(-1)" title="Previous exhibit">‹ Prev</button>
+  <button class="btn sm" onclick="stepExhibit(1)" title="Next exhibit">Next ›</button>
+  <button class="btn sm wide-only" onclick="hideViewer()" title="Close the viewer">✕</button>
+ </div>
+ <div class="vbar" style="padding-top:6px;padding-bottom:6px">
+  <div class="vstat" id="vstat"></div>
+  <span class="grow"></span>
+  <button class="btn sm wide-only" onclick="zoomViewer(-1)" title="Zoom out">−</button>
+  <button class="btn sm wide-only" onclick="zoomViewer(0)" title="Fit width">Fit</button>
+  <button class="btn sm wide-only" onclick="zoomViewer(1)" title="Zoom in">+</button>
+  <span class="vpage" id="vpage" style="display:none"><input id="vpgno" type="number" min="1" inputmode="numeric" placeholder="p." style="width:56px;padding:5px;border-radius:7px;border:1px solid #555;background:#222;color:#eee" onkeydown="if(event.key==='Enter')goPdfPage(+this.value)"><button class="btn sm" onclick="goPdfPage(+document.getElementById('vpgno').value)">Go</button><button class="btn sm" onclick="setPageMap(V.no)" title="Match transcript pages to PDF pages">⇅</button></span>
+  <button class="btn sm" onclick="shareExhibit()" title="Open in PDF Expert, Notability or another app">Open in… ⇪</button>
+  <a class="btn sm" id="vdrive" target="_blank" rel="noopener" title="Open in Google Drive">Drive ↗</a>
+ </div>
+ <div id="vbody"></div>
+</div>
+<button id="vpill" onclick="showViewer()"></button>
+<script>window.TN_CONFIG = {"clientId": "1078355178114-sledujfpjk4lcn7f7av7s5q62hj5sor4.apps.googleusercontent.com", "domain": "lawofficeofjkw.com", "masterId": "1bBqrLZwrZcE95UZe16BEzPE7cs2TYD_ePsBxx__Wuuk"};</script>
+<script>
+/* JKW Trial Notebook – standalone app: Google sign-in and the Sheets / Drive calls
+   that the Apps Script server used to make. Data stays in the firm's Google Drive. */
+const CFG = window.TN_CONFIG;
+const PREFIX = 'Trial Notebook - ', KEYCOL = 'Row key';
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+const DRIVE = 'https://www.googleapis.com/drive/v3/';
+const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files';
+const SCOPES = 'https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/spreadsheets';
+const FOLDER = 'application/vnd.google-apps.folder';
+
+/* ---------- small key-value store in IndexedDB, shared with the service worker ---------- */
+const KV = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('tn', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { const db = await this.open(); return new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); },
+  async set(k, v) { const db = await this.open(); return new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); },
+  async del(k) { const db = await this.open(); return new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = res; }); },
+};
+
+/* ---------- sign-in: OAuth redirect (works in a home-screen app, no pop-ups) ---------- */
+const AUTH = {
+  tok: null,
+  load() { try { this.tok = JSON.parse(localStorage.getItem('tn.tok')); } catch (e) { this.tok = null; } return this.tok; },
+  left() { return this.tok ? this.tok.exp - Date.now() : -1; },
+  valid() { return this.left() > 90 * 1000; },
+  async store(t) { this.tok = t; localStorage.setItem('tn.tok', JSON.stringify(t)); await KV.set('tok', t); },
+  async clear() { this.tok = null; localStorage.removeItem('tn.tok'); await KV.del('tok'); },
+  redirectUri() { return location.origin + location.pathname.replace(/index\.html$/, ''); },
+  /** Leave for Google's sign-in page. quiet = no screen if the Google session is still good. */
+  go(quiet) {
+    const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    const has = typeof S !== 'undefined';
+    const back = { state, caseId: (has && S.c) ? S.c.id : '', view: has ? S.view : '', sel: has && typeof S.sel === 'string' ? S.sel : '' };
+    localStorage.setItem('tn.auth.pending', JSON.stringify(back));
+    const p = new URLSearchParams({ client_id: CFG.clientId, redirect_uri: this.redirectUri(), response_type: 'token', scope: SCOPES,
+      include_granted_scopes: 'true', state, prompt: quiet ? 'none' : 'select_account' });
+    if (CFG.domain) p.set('hd', CFG.domain);
+    const who = localStorage.getItem('tn.user'); if (who) p.set('login_hint', who);
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + p);
+  },
+  /** On load: pick up a token (or an error) that Google sent back in the address. Returns where to return to. */
+  async takeRedirect() {
+    if (!location.hash || !/(access_token|error)=/.test(location.hash)) return null;
+    const h = new URLSearchParams(location.hash.slice(1));
+    let pend = null; try { pend = JSON.parse(localStorage.getItem('tn.auth.pending')); } catch (e) {}
+    localStorage.removeItem('tn.auth.pending');
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!pend || h.get('state') !== pend.state) return { error: 'The sign-in reply did not match. Try again.' };
+    if (h.get('error')) return Object.assign(pend, { error: h.get('error') });
+    await this.store({ t: h.get('access_token'), exp: Date.now() + (Number(h.get('expires_in')) || 3600) * 1000 });
+    return pend;
+  },
+};
+
+class NeedAuth extends Error { constructor() { super('Sign in again to sync'); this.needAuth = true; } }
+
+async function gfetch(url, opt = {}) {
+  if (navigator.onLine === false) throw new Error('offline');
+  if (!AUTH.valid()) throw new NeedAuth();
+  const o = Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + AUTH.tok.t }, opt.headers || {}) });
+  const r = await fetch(url, o);
+  if (r.status === 401) { await AUTH.clear(); throw new NeedAuth(); }
+  if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = (j.error && (j.error.message || j.error)) || m; } catch (e) {} throw new Error(m); }
+  return r;
+}
+const gjson = async (url, opt) => (await gfetch(url, opt)).json();
+const jpost = (url, body, method = 'POST') => gjson(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const qa = s => "'" + String(s).replace(/'/g, "''") + "'";        // sheet name in A1 notation
+const qd = s => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";   // Drive query string
+function colA1(n) { let s = ''; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function uid() { return (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(16).slice(2) + Date.now().toString(16)).replace(/-/g, '').slice(0, 8); }
+/** Dates come back in the Sheet's display format; the notebook keeps yyyy-mm-dd. */
+function iso(v) {
+  if (typeof v !== 'string') return v;
+  const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` : v;
+}
+/** What the app writes: plain numbers stay numbers (so totals add up); everything else is literal text. */
+function cellOut(v) {
+  if (typeof v === 'number' || typeof v === 'boolean') return v;
+  const s = v == null ? '' : String(v);
+  if (/^-?\$?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\$?\d+(\.\d+)?$/.test(s.trim()) && !/^0\d/.test(s.trim())) return Number(s.replace(/[$,]/g, ''));
+  return s;
+}
+
+const SHEETMETA = {};   // spreadsheet id -> { tab name -> sheetId }
+async function sheetIds(id) {
+  if (SHEETMETA[id]) return SHEETMETA[id];
+  const j = await gjson(SHEETS + id + '?fields=properties.title,sheets.properties(sheetId,title)');
+  const m = {}; j.sheets.forEach(s => m[s.properties.title] = s.properties.sheetId);
+  m._title = j.properties.title;
+  return (SHEETMETA[id] = m);
+}
+
+const API = {
+  async listCases() {
+    const qs = `name contains ${qd(PREFIX)} and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false`;
+    let out = [], token = '';
+    do {
+      const j = await gjson(DRIVE + 'files?' + new URLSearchParams({ q: qs, pageSize: '200', fields: 'nextPageToken,files(id,name,modifiedTime)', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', ...(token ? { pageToken: token } : {}) }));
+      out = out.concat(j.files || []); token = j.nextPageToken;
+    } while (token);
+    const cases = out.filter(f => f.name.indexOf(PREFIX) === 0).map(f => ({ id: f.id, name: f.name.slice(PREFIX.length), updated: f.modifiedTime, master: f.id === CFG.masterId }));
+    cases.sort((a, b) => a.master - b.master || (b.updated > a.updated ? 1 : -1));
+    let user = localStorage.getItem('tn.user') || '';
+    try { const a = await gjson(DRIVE + 'about?fields=user(emailAddress)'); user = a.user.emailAddress; localStorage.setItem('tn.user', user); } catch (e) {}
+    return { cases, user };
+  },
+
+  async getCase(id) {
+    const meta = await sheetIds(id);
+    const names = Object.keys(meta).filter(k => k !== '_title');
+    const p = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', dateTimeRenderOption: 'FORMATTED_STRING', majorDimension: 'ROWS' });
+    names.forEach(n => p.append('ranges', qa(n)));
+    const [vals, file] = await Promise.all([
+      gjson(SHEETS + id + '/values:batchGet?' + p),
+      gjson(DRIVE + 'files/' + id + '?fields=parents&supportsAllDrives=true').catch(() => ({})),
+    ]);
+    const tabs = {}, fills = [];
+    vals.valueRanges.forEach((vr, i) => {
+      const name = names[i], v = vr.values || [];
+      if (!v.length || !v[0].length) return;
+      const headers = v[0].map(String);
+      let k = headers.indexOf(KEYCOL);
+      if (k < 0) { k = headers.length; headers.push(KEYCOL); fills.push({ range: qa(name) + '!' + colA1(k) + '1', values: [[KEYCOL]] }); }
+      const rows = [];
+      for (let r = 1; r < v.length; r++) {
+        const row = v[r] || [];
+        if (row.join('') === '') continue;
+        let key = row[k];
+        if (!key) { key = uid(); fills.push({ range: qa(name) + '!' + colA1(k) + (r + 1), values: [[key]] }); }
+        const o = { _k: String(key) };
+        headers.forEach((h, c) => { if (h && c !== k) o[h] = iso(row[c] === undefined ? '' : row[c]); });
+        rows.push(o);
+      }
+      tabs[name] = { headers: headers.filter(h => h && h !== KEYCOL), rows };
+    });
+    if (fills.length) await jpost(SHEETS + id + '/values:batchUpdate', { valueInputOption: 'RAW', data: fills });
+    const folderId = (file.parents || [])[0] || '';
+    return { id, name: meta._title.replace(PREFIX, ''), url: 'https://docs.google.com/spreadsheets/d/' + id + '/edit',
+      folderId, folderUrl: folderId ? 'https://drive.google.com/drive/folders/' + folderId : '', tabs };
+  },
+
+  /** Header row and Row key column of one tab, read fresh so edits made in the Sheet are respected. */
+  async _tab(id, tab) {
+    const p = new URLSearchParams({ valueRenderOption: 'UNFORMATTED_VALUE', majorDimension: 'ROWS' });
+    p.append('ranges', qa(tab) + '!1:1');
+    const h = await gjson(SHEETS + id + '/values:batchGet?' + p);
+    const headers = ((h.valueRanges[0].values || [])[0] || []).map(String);
+    if (!headers.length) throw new Error('No tab named ' + tab);
+    let k = headers.indexOf(KEYCOL);
+    if (k < 0) { k = headers.length; headers.push(KEYCOL); await jpost(SHEETS + id + '/values:batchUpdate', { valueInputOption: 'RAW', data: [{ range: qa(tab) + '!' + colA1(k) + '1', values: [[KEYCOL]] }] }); }
+    const col = colA1(k);
+    const kv = await gjson(SHEETS + id + '/values/' + encodeURIComponent(qa(tab) + '!' + col + ':' + col) + '?majorDimension=COLUMNS&valueRenderOption=UNFORMATTED_VALUE');
+    const keys = ((kv.values || [])[0] || []).map(String);
+    return { headers, k, keys };
+  },
+
+  /** Create or update one row; only the fields sent are written, and formula cells are never touched. */
+  async saveRow(id, tab, obj) {
+    const t = await this._tab(id, tab);
+    const key = obj._k || uid();
+    const r = t.keys.indexOf(String(key), 1);   // index 0 is the header
+    if (r < 1) {
+      const row = t.headers.map((h, i) => i === t.k ? key : (Object.prototype.hasOwnProperty.call(obj, h) ? cellOut(obj[h]) : ''));
+      await jpost(SHEETS + id + '/values/' + encodeURIComponent(qa(tab) + '!A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { values: [row] });
+      return { _k: key };
+    }
+    const rowNo = r + 1;
+    const fr = await gjson(SHEETS + id + '/values/' + encodeURIComponent(qa(tab) + '!' + rowNo + ':' + rowNo) + '?valueRenderOption=FORMULA');
+    const cur = (fr.values || [])[0] || [];
+    const data = [];
+    t.headers.forEach((h, i) => {
+      if (i === t.k || !Object.prototype.hasOwnProperty.call(obj, h)) return;
+      if (typeof cur[i] === 'string' && cur[i].charAt(0) === '=') return;   // never overwrite a formula from the app
+      data.push({ range: qa(tab) + '!' + colA1(i) + rowNo, values: [[cellOut(obj[h])]] });
+    });
+    if (data.length) await jpost(SHEETS + id + '/values:batchUpdate', { valueInputOption: 'RAW', data });
+    return { _k: key, row: rowNo };
+  },
+
+  async deleteRow(id, tab, key) {
+    const t = await this._tab(id, tab);
+    const r = t.keys.indexOf(String(key), 1);
+    if (r < 1) return false;
+    const ids = await sheetIds(id);
+    await jpost(SHEETS + id + ':batchUpdate', { requests: [{ deleteDimension: { range: { sheetId: ids[tab], dimension: 'ROWS', startIndex: r, endIndex: r + 1 } } }] });
+    return true;
+  },
+
+  /** New case: copy the master into the given folder (link or ID). */
+  async createCase(name, folder) {
+    const m = String(folder || '').match(/[-\w]{25,}/);
+    const body = { name: PREFIX + name }; if (m) body.parents = [m[0]];
+    const f = await jpost(DRIVE + 'files/' + CFG.masterId + '/copy?supportsAllDrives=true&fields=id,parents', body);
+    const dest = (f.parents || [])[0];
+    try {
+      const v = await gjson(SHEETS + f.id + '/values/' + encodeURIComponent("'Case'!A:B"));
+      const data = [];
+      (v.values || []).forEach((row, i) => {
+        if (row[0] === 'Matter') data.push({ range: "'Case'!B" + (i + 1), values: [[name]] });
+        if (row[0] === 'Drive folder' && dest) data.push({ range: "'Case'!B" + (i + 1), values: [['https://drive.google.com/drive/folders/' + dest]] });
+      });
+      if (data.length) await jpost(SHEETS + f.id + '/values:batchUpdate', { valueInputOption: 'RAW', data });
+    } catch (e) {}
+    return f.id;
+  },
+
+  /** Save a print packet as PDF in "Trial Notebook PDFs" beside the case Sheet (Google Docs does the conversion). */
+  async makePdf(id, title, html) {
+    const file = await gjson(DRIVE + 'files/' + id + '?fields=parents&supportsAllDrives=true');
+    const base = (file.parents || [])[0] || 'root';
+    const found = await gjson(DRIVE + 'files?' + new URLSearchParams({ q: `name = 'Trial Notebook PDFs' and mimeType = '${FOLDER}' and ${qd(base)} in parents and trashed = false`, fields: 'files(id)', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true' }));
+    const folder = (found.files && found.files[0]) ? found.files[0].id
+      : (await jpost(DRIVE + 'files?supportsAllDrives=true&fields=id', { name: 'Trial Notebook PDFs', mimeType: FOLDER, parents: [base] })).id;
+    const tmp = await upload({ name: 'Trial Notebook temp ' + Date.now(), mimeType: 'application/vnd.google-apps.document', parents: [folder] }, new Blob([html], { type: 'text/html' }));
+    try {
+      const pdf = await (await gfetch(DRIVE + 'files/' + tmp.id + '/export?mimeType=application%2Fpdf')).blob();
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}${p2(d.getMinutes())}`;
+      const name = title.replace(/[^\w .-]/g, '') + ' ' + stamp + '.pdf';
+      const out = await upload({ name, mimeType: 'application/pdf', parents: [folder] }, pdf);
+      return { url: out.webViewLink || ('https://drive.google.com/file/d/' + out.id + '/view'), name };
+    } finally {
+      gfetch(DRIVE + 'files/' + tmp.id + '?supportsAllDrives=true', { method: 'DELETE' }).catch(() => {});
+    }
+  },
+
+  /** Exhibit viewer: a Drive file's bytes (PDF or image), from this device's saved copy when there is one. */
+  async getViewerFile(id) {
+    const saved = await OFFLINE.get(id);
+    if (saved) return saved;
+    const f = await gjson(DRIVE + 'files/' + id + '?fields=id,name,mimeType,size,webViewLink,modifiedTime&supportsAllDrives=true');
+    const out = { id, name: f.name, mimeType: f.mimeType, size: Number(f.size || 0), url: f.webViewLink };
+    OFFLINE.meta(id, out);
+    if (f.mimeType === FOLDER) { out.folder = true; return out; }
+    let blob = null;
+    if (f.mimeType.indexOf('application/vnd.google-apps.') === 0) {
+      blob = await (await gfetch(DRIVE + 'files/' + id + '/export?mimeType=application%2Fpdf')).blob(); out.mimeType = 'application/pdf';
+    } else if (f.mimeType === 'application/pdf' || /^image\//.test(f.mimeType)) {
+      if (out.size > 300 * 1024 * 1024) { out.tooBig = true; return out; }
+      blob = await (await gfetch(DRIVE + 'files/' + id + '?alt=media&supportsAllDrives=true')).blob();
+    } else {
+      return out;   // video and audio stream through the service worker
+    }
+    out.bytes = new Uint8Array(await blob.arrayBuffer()); out.data = true;
+    if (LS.get('cache.on')) OFFLINE.put(id, out, blob).catch(() => {});
+    return out;
+  },
+
+  /** Exhibit viewer: list the files in a folder exhibit (for example, a set of videos). */
+  async listFolder(id) {
+    try {
+      let out = [], token = '';
+      do {
+        const j = await gjson(DRIVE + 'files?' + new URLSearchParams({ q: `${qd(id)} in parents and trashed = false`, pageSize: '200', fields: 'nextPageToken,files(id,name,mimeType,size,modifiedTime)', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', ...(token ? { pageToken: token } : {}) }));
+        out = out.concat(j.files || []); token = j.nextPageToken;
+      } while (token);
+      out = out.map(f => ({ id: f.id, name: f.name, mimeType: f.mimeType, size: Number(f.size || 0), updated: f.modifiedTime }))
+        .sort((a, b) => a.name < b.name ? -1 : 1);
+      LS.set('dir.' + id, out);
+      return out;
+    } catch (e) { const c = LS.get('dir.' + id); if (c) return c; throw e; }
+  },
+};
+
+async function upload(meta, blob) {
+  const b = 'tn' + Math.random().toString(36).slice(2);
+  const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`, JSON.stringify(meta), `\r\n--${b}\r\nContent-Type: ${blob.type || 'application/octet-stream'}\r\n\r\n`, blob, `\r\n--${b}--`]);
+  return gjson(UPLOAD + '?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body });
+}
+
+/* ---------- exhibits kept on this device (Cache Storage; the service worker serves them offline) ---------- */
+const OFFLINE = {
+  cache: () => caches.open('tn-media-v1'),
+  url: id => new URL('media/' + id, location.href).href,
+  meta(id, m) { const x = Object.assign({}, m); delete x.bytes; delete x.data; LS.set('meta.' + id, x); },
+  async get(id) {
+    try {
+      const m = LS.get('meta.' + id); if (!m || m.folder) return null;
+      const r = await (await this.cache()).match(this.url(id)); if (!r) return null;
+      if (/^(video|audio)\//.test(m.mimeType)) return Object.assign({}, m, { offline: true });
+      return Object.assign({}, m, { bytes: new Uint8Array(await r.arrayBuffer()), data: true, offline: true });
+    } catch (e) { return null; }
+  },
+  async has(id) { try { return !!(await (await this.cache()).match(this.url(id))); } catch (e) { return false; } },
+  async put(id, m, blob) {
+    this.meta(id, m);
+    await (await this.cache()).put(this.url(id), new Response(blob, { headers: { 'Content-Type': m.mimeType || blob.type, 'Content-Length': String(blob.size), 'X-Saved': new Date().toISOString() } }));
+  },
+  /** Fetch one Drive file (any type) and keep it on the device. */
+  async save(id) {
+    const f = await gjson(DRIVE + 'files/' + id + '?fields=id,name,mimeType,size,webViewLink,modifiedTime&supportsAllDrives=true');
+    const m = { id, name: f.name, mimeType: f.mimeType, size: Number(f.size || 0), url: f.webViewLink, modified: f.modifiedTime };
+    if (f.mimeType === FOLDER) { m.folder = true; this.meta(id, m); return m; }
+    const old = LS.get('meta.' + id);
+    if (old && old.modified === f.modifiedTime && await this.has(id)) return old;
+    let blob;
+    if (f.mimeType.indexOf('application/vnd.google-apps.') === 0) { blob = await (await gfetch(DRIVE + 'files/' + id + '/export?mimeType=application%2Fpdf')).blob(); m.mimeType = 'application/pdf'; }
+    else blob = await (await gfetch(DRIVE + 'files/' + id + '?alt=media&supportsAllDrives=true')).blob();
+    m.size = blob.size;
+    await this.put(id, m, blob);
+    return m;
+  },
+  async clear() {
+    await caches.delete('tn-media-v1');
+    Object.keys(localStorage).filter(k => /^tn\.(meta|dir|case|queue|wk)\./.test(k)).forEach(k => localStorage.removeItem(k));
+  },
+};
+
+
+</script>
+<script>
+/* JKW Trial Notebook – standalone app glue: start-up, sign-in screens, keeping a case on the device. */
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+function signInScreen(msg) {
+  document.getElementById('nav').innerHTML = ''; document.getElementById('tabbar').innerHTML = '';
+  document.getElementById('main').innerHTML = `<div style="max-width:460px;margin:40px auto;text-align:center">
+    <img src="icon-192.png" alt="" width="96" height="96" style="border-radius:20px">
+    <h1>JKW Trial Notebook</h1>
+    <p class="muted">Sign in with your ${esc(CFG.domain || 'firm')} Google account. Case data stays in the firm’s Google Drive.</p>
+    ${msg ? `<p class="small" style="color:var(--bad,#b00)">${esc(msg)}</p>` : ''}
+    <button class="btn pri" style="font-size:17px;padding:12px 22px" onclick="AUTH.go(false)">Sign in with Google</button>
+    ${(LS.get('cases') || []).length ? `<p style="margin-top:22px"><button class="btn" onclick="goCases()">Use the copies on this device</button></p>` : ''}
+    ${installHint()}</div>`;
+}
+
+function installHint() {
+  if (STANDALONE) return '';
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return `<p class="muted small" style="margin-top:22px">${ios
+    ? 'To install on this iPad or iPhone: tap Share ⇪, then Add to Home Screen.'
+    : 'To install on this computer: in Chrome or Edge, use the install icon in the address bar; in Safari on a Mac, File › Add to Dock.'}</p>`;
+}
+
+/** Quiet trip to Google for a fresh token when nothing on screen would be lost. */
+function safeToLeave() {
+  const a = document.activeElement;
+  return !document.getElementById('modal').classList.contains('on') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) && document.visibilityState === 'visible';
+}
+function maybeRefresh() {
+  if (navigator.onLine === false || !localStorage.getItem('tn.user')) return;
+  if (AUTH.left() > 10 * 60 * 1000) return;
+  const last = Number(sessionStorage.getItem('tn.quiet') || 0);
+  if (Date.now() - last < 60 * 1000) return;                 // never loop
+  if (!safeToLeave()) return;
+  sessionStorage.setItem('tn.quiet', String(Date.now()));
+  AUTH.go(true);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') maybeRefresh(); });
+setInterval(() => { if (AUTH.left() < 3 * 60 * 1000) maybeRefresh(); }, 60 * 1000);
+
+async function pwaBoot() {
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('sw.js'); } catch (e) {}
+  }
+  const back = await AUTH.takeRedirect();
+  AUTH.load();
+  if (AUTH.tok) KV.set('tok', AUTH.tok);
+  if (!AUTH.valid()) {
+    const offline = navigator.onLine === false;
+    if (offline) return goCases();
+    if (back && back.error) return signInScreen(/interaction|login|consent|account/.test(back.error) ? '' : 'Sign-in did not finish (' + back.error + ').');
+    if (localStorage.getItem('tn.user') && Date.now() - Number(sessionStorage.getItem('tn.quiet') || 0) > 60 * 1000) {
+      sessionStorage.setItem('tn.quiet', String(Date.now())); return AUTH.go(true);
+    }
+    return signInScreen('');
+  }
+  if (back && back.caseId) {
+    await openCase(back.caseId);
+    if (back.view && back.view !== 'dashboard' && S.c) { S.view = back.view; S.sel = back.sel || null; render(); }
+    return;
+  }
+  goCases();
+}
+
+/* ---------- keep a whole case on this device for court ---------- */
+async function saveForCourt() {
+  if (!S.c) return;
+  if (!AUTH.valid() || navigator.onLine === false) return toast('Connect and sign in first, then save the case for offline use.', 4000);
+  LS.set('cache.on', true); S.cache = true; setSync();
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
+  const ids = [], seen = new Set(), add = (id, label) => { if (id && !seen.has(id)) { seen.add(id); ids.push({ id, label }); } };
+  openModal(`<h2 style="margin-top:0">Saving for offline use</h2><p id="sfc_msg" class="muted">Listing exhibits…</p><div style="height:8px;background:var(--line);border-radius:4px"><div id="sfc_bar" style="height:8px;width:0;background:var(--acc,#2a6);border-radius:4px"></div></div><p id="sfc_err" class="small"></p><button class="btn" id="sfc_btn" onclick="SFC.stop=true;closeModal()">Stop</button>`);
+  window.SFC = { stop: false };
+  for (const x of rows('Exhibits')) {
+    const ref = driveId(x.Link); if (!ref) continue;
+    if (ref.folder) { try { (await API.listFolder(ref.id)).forEach(f => add(f.id, 'Ex. ' + x['No.'] + ' · ' + f.name)); } catch (e) {} }
+    else add(ref.id, 'Ex. ' + x['No.']);
+  }
+  let done = 0, bytes = 0; const errs = [];
+  for (const f of ids) {
+    if (SFC.stop) break;
+    const msg = document.getElementById('sfc_msg'); if (msg) msg.textContent = `${done + 1} of ${ids.length}: ${f.label} · ${(bytes / 1048576).toFixed(0)} MB so far`;
+    try { const m = await OFFLINE.save(f.id); bytes += m.size || 0; } catch (e) { errs.push(f.label + ': ' + (e.message || e)); }
+    done++; const bar = document.getElementById('sfc_bar'); if (bar) bar.style.width = Math.round(100 * done / ids.length) + '%';
+  }
+  LS.set('case.' + S.c.id, S.c); LS.set('saved.' + S.c.id, { at: nowStamp(), files: done - errs.length, mb: Math.round(bytes / 1048576) });
+  let est = ''; try { const e = await navigator.storage.estimate(); est = ` This device is using ${(e.usage / 1073741824).toFixed(1)} GB of ${(e.quota / 1073741824).toFixed(0)} GB available to the notebook.`; } catch (e) {}
+  if (!document.getElementById('sfc_msg')) return toast(`Saved ${done - errs.length} files for offline use`);
+  document.getElementById('sfc_msg').textContent = `${SFC.stop ? 'Stopped. ' : ''}${done - errs.length} of ${ids.length} exhibit files are on this device (${(bytes / 1048576).toFixed(0)} MB), with the notebook itself.${est}`;
+  document.getElementById('sfc_err').innerHTML = errs.length ? 'Not saved: ' + errs.map(esc).join('<br>') : 'Edits made offline are kept on this device and saved to the Sheet when the connection returns.';
+  const b = document.getElementById('sfc_btn'); b.textContent = 'Done'; b.onclick = closeModal;
+}
+
+async function removeOffline() {
+  if (S.queue && S.queue.length) return toast('There are unsaved edits on this device. Connect and let them save first.', 4000);
+  await OFFLINE.clear();
+  Object.keys(localStorage).filter(k => /^tn\.saved\./.test(k)).forEach(k => localStorage.removeItem(k));
+  LS.set('cache.on', false); S.cache = false; closeModal(); toast('Removed the notebook copies and exhibit files from this device');
+}
+
+async function signOut() {
+  if (S.queue && S.queue.length) return toast('There are unsaved edits on this device. Connect and let them save first.', 4000);
+  const t = AUTH.tok; await AUTH.clear(); localStorage.removeItem('tn.user');
+  if (t) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(t.t), { method: 'POST' }).catch(() => {});
+  closeModal(); signInScreen('Signed out.');
+}
+
+function savedNote(id) { const s = LS.get('saved.' + id); return s ? ` · <span title="Saved for offline use">⬇ on this device ${esc(String(s.at).slice(0, 10))}</span>` : ''; }
+
+</script>
+<script>
+const SCHEMA = {"tabs": [{"name": "Case", "module": "dashboard", "cols": [{"h": "Field", "t": "text", "w": 200}, {"h": "Value", "t": "long", "w": 520}]}, {"name": "Deadlines", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 200}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Theory", "module": "theory", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Type", "t": "select", "w": 150, "o": ["Our theory", "Theme", "Story beat", "Undisputed fact", "Key admission", "Opponent theory", "Bad fact"]}, {"h": "Text", "t": "long", "w": 420}, {"h": "Our answer / use", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 220}]}, {"name": "Elements", "module": "elements", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Claim / defense", "t": "text", "w": 200}, {"h": "Element", "t": "long", "w": 300}, {"h": "Authority", "t": "text", "w": 220}, {"h": "Burden & standard", "t": "text", "w": 160}, {"h": "Witnesses", "t": "refs", "w": 120}, {"h": "Exhibits", "t": "refs", "w": 120}, {"h": "Status", "t": "select", "w": 100, "o": ["Proved", "At risk", "Open", "Conceded", "N/A"]}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Chronology", "module": "chronology", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 380}, {"h": "Source / pinpoint", "t": "text", "w": 220}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Significance", "t": "long", "w": 280}, {"h": "Disputed", "t": "check", "w": 80}]}, {"name": "Witnesses", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Name", "t": "text", "w": 200}, {"h": "Side", "t": "select", "w": 90, "o": ["Ours", "Theirs", "Adverse", "Neutral"]}, {"h": "Role", "t": "text", "w": 220}, {"h": "Call order", "t": "number", "w": 80}, {"h": "Subpoena / status", "t": "text", "w": 160}, {"h": "Contact", "t": "text", "w": 200}, {"h": "Time est. (min)", "t": "number", "w": 90}, {"h": "Summary", "t": "long", "w": 360}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Outlines", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Part", "t": "select", "w": 100, "o": ["Direct", "Cross", "Redirect", "Recross", "Voir dire", "Impeachment"]}, {"h": "Chapter", "t": "text", "w": 200}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Question / statement", "t": "long", "w": 380}, {"h": "Expected answer", "t": "long", "w": 260}, {"h": "Source / pinpoint", "t": "text", "w": 200}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Prior statements", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Date", "t": "date", "w": 100}, {"h": "Form", "t": "select", "w": 130, "o": ["Deposition", "Affidavit / declaration", "Letter / email", "Report", "Recording", "Prior testimony", "Interview notes", "Other"]}, {"h": "Statement", "t": "long", "w": 400}, {"h": "Pinpoint", "t": "text", "w": 160}, {"h": "Exhibit", "t": "text", "w": 80}]}, {"name": "Exhibits", "module": "exhibits", "cols": [{"h": "No.", "t": "text", "w": 60}, {"h": "Description", "t": "long", "w": 320}, {"h": "Date", "t": "date", "w": 100}, {"h": "Bates / file", "t": "text", "w": 160}, {"h": "Link", "t": "url", "w": 160}, {"h": "Sponsoring witness", "t": "ref", "w": 110}, {"h": "Foundation", "t": "long", "w": 240}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Expected objection", "t": "text", "w": 180}, {"h": "Our response", "t": "long", "w": 240}, {"h": "Status", "t": "select", "w": 120, "o": ["Identified", "Pre-marked", "Exchanged", "Stipulated", "Offered", "Admitted", "Admitted in part", "Excluded", "Withdrawn"]}, {"h": "Ruling / notes", "t": "long", "w": 240}]}, {"name": "Law", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Issue", "t": "text", "w": 200}, {"h": "Authority", "t": "text", "w": 280}, {"h": "Pincite", "t": "text", "w": 80}, {"h": "Proposition", "t": "long", "w": 380}, {"h": "Use", "t": "text", "w": 180}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}, {"h": "Link", "t": "url", "w": 160}]}, {"name": "Motions", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Motion / issue", "t": "long", "w": 300}, {"h": "Filed by", "t": "text", "w": 100}, {"h": "Date", "t": "date", "w": 100}, {"h": "Status", "t": "select", "w": 110, "o": ["To draft", "Drafted", "Filed", "Opposed", "Argued", "Granted", "Granted in part", "Denied", "Reserved", "Withdrawn"]}, {"h": "Ruling", "t": "long", "w": 240}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Objections", "module": "objections", "cols": [{"h": "Kind", "t": "select", "w": 100, "o": ["Objection", "Foundation", "Impeachment", "Procedure"]}, {"h": "Name", "t": "text", "w": 200}, {"h": "Forums", "t": "text", "w": 160}, {"h": "Rule / source", "t": "long", "w": 260}, {"h": "Make it", "t": "long", "w": 300}, {"h": "Respond to it", "t": "long", "w": 320}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}]}, {"name": "Jury", "module": "jury", "cols": [{"h": "Seat", "t": "number", "w": 60}, {"h": "Juror no.", "t": "text", "w": 80}, {"h": "Name", "t": "text", "w": 160}, {"h": "Answers / notes", "t": "long", "w": 360}, {"h": "Rating", "t": "select", "w": 70, "o": ["1", "2", "3", "4", "5"]}, {"h": "Challenge", "t": "select", "w": 110, "o": ["None", "Keep", "Peremptory", "For cause", "Excused"]}, {"h": "By", "t": "select", "w": 80, "o": ["Us", "Them", "Court"]}, {"h": "Reason", "t": "long", "w": 240}]}, {"name": "Voir dire", "module": "voirdire", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 150, "o": ["Standard panel", "Case-specific", "Bench follow-up", "Cause challenge", "Their rehabilitation"]}, {"h": "Topic", "t": "text", "w": 150}, {"h": "Question", "t": "long", "w": 400}, {"h": "Listen for", "t": "long", "w": 260}, {"h": "Red flag", "t": "long", "w": 220}, {"h": "Applies to", "t": "select", "w": 90, "o": ["All", "Civil", "Criminal"]}, {"h": "Asked", "t": "check", "w": 60}, {"h": "Notes", "t": "long", "w": 240}]}, {"name": "Instructions", "module": "jury", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Instruction", "t": "long", "w": 320}, {"h": "Source", "t": "text", "w": 220}, {"h": "Proposed by", "t": "select", "w": 100, "o": ["Us", "Them", "Joint", "Court"]}, {"h": "Status", "t": "select", "w": 100, "o": ["Proposed", "Agreed", "Disputed", "Given", "Refused"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Speeches", "module": "speeches", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Speech", "t": "select", "w": 150, "o": ["Opening", "Closing", "Rebuttal", "Oral argument", "Mediation statement", "Allocution"]}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Point", "t": "long", "w": 380}, {"h": "Support", "t": "text", "w": 220}, {"h": "Promise", "t": "check", "w": 70}, {"h": "Proved", "t": "select", "w": 80, "o": ["Yes", "Partly", "No", ""]}]}, {"name": "Log", "module": "log", "cols": [{"h": "Timestamp", "t": "text", "w": 140}, {"h": "Day", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Type", "t": "select", "w": 130, "o": ["Note", "Ruling", "Objection", "Exhibit", "Use in closing", "Their promise", "To do"]}, {"h": "Entry", "t": "long", "w": 480}, {"h": "Flag", "t": "check", "w": 60}]}, {"name": "Negotiation", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Tool", "t": "select", "w": 160, "o": ["Accusation audit", "Calibrated question", "Label", "Black Swan", "BATNA", "WATNA", "Target", "Walk-away", "Concession plan", "Mediator point", "Term"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Damages", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Category", "t": "text", "w": 300}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Source / exhibit", "t": "text", "w": 200}, {"h": "Status", "t": "select", "w": 160, "o": ["Incurred", "Paid", "Credit", "Estimated", "Continuing", "Reference (not in total)"]}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Offers", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "From", "t": "text", "w": 120}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Terms", "t": "long", "w": 320}, {"h": "Response / next move", "t": "long", "w": 320}]}, {"name": "Checklist", "module": "checklist", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 130, "o": ["Client prep", "Witness prep", "Exhibits", "Logistics", "Bring to court", "Tech check", "Post-hearing"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Due", "t": "date", "w": 100}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Clips", "module": "exhibits", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "File", "t": "text", "w": 200}, {"h": "Start", "t": "text", "w": 80}, {"h": "End", "t": "text", "w": 80}, {"h": "Label", "t": "long", "w": 320}, {"h": "Use", "t": "select", "w": 130, "o": ["Opening", "Direct", "Cross", "Impeachment", "Closing", "Mediation", "Reference"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Updates", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Found", "t": "date", "w": 100}, {"h": "Source", "t": "text", "w": 220}, {"h": "Tab", "t": "text", "w": 120}, {"h": "Proposed change", "t": "long", "w": 420}, {"h": "Status", "t": "select", "w": 110, "o": ["Proposed", "Accepted", "Rejected", "Applied"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Settings", "module": "settings", "cols": [{"h": "Module", "t": "text", "w": 140}, {"h": "Jury trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Bench trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Evidentiary hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Administrative hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Immigration merits", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Mediation / settlement", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Oral argument", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Sentencing", "t": "select", "w": 110, "o": ["Yes", "No"]}]}], "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"], "modules": [{"key": "dashboard", "label": "Dashboard", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "theory", "label": "Theory & theme", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "elements", "label": "Elements", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "chronology", "label": "Chronology", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "witnesses", "label": "Witnesses", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "exhibits", "label": "Exhibits", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "law", "label": "Law & motions", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "objections", "label": "Objections", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Sentencing"]}, {"key": "voirdire", "label": "Voir dire", "forums": ["Jury trial"]}, {"key": "jury", "label": "Jury & strikes", "forums": ["Jury trial"]}, {"key": "speeches", "label": "Opening & closing", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "log", "label": "Live log", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "negotiation", "label": "Mediation & damages", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Mediation / settlement"]}, {"key": "checklist", "label": "Checklist", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}]};
+const TAB = Object.fromEntries(SCHEMA.tabs.map(t => [t.name, t]));
+const S = { cases: [], c: null, view: 'dashboard', sel: null, showAll: false, queue: [], busy: false, side: 'exhibits', day: '1', logType: 'Note', filters: {}, cache: false };
+const LS = { get(k){ try { return JSON.parse(localStorage.getItem('tn.'+k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('tn.'+k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem('tn.'+k); } catch(e){} } };
+
+/* ---------- server bridge ---------- */
+function call(fn, ...args) {
+  return new Promise((res, rej) => {
+    API[fn](...args).then(res, e => { if (e && e.needAuth) setTimeout(setSync, 0); rej(e); });
+  });
+}
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(m, ms=2200){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+function rows(tab){ return (S.c && S.c.tabs[tab] && S.c.tabs[tab].rows) || []; }
+function headers(tab){ return (S.c && S.c.tabs[tab] && S.c.tabs[tab].headers) || (TAB[tab]? TAB[tab].cols.map(c=>c.h):[]); }
+function caseField(f){ const r = rows('Case').find(r => r.Field === f); return r ? r.Value : ''; }
+function money(n){ const v = Number(String(n).replace(/[$,]/g,'')); if (!isFinite(v) || String(n)==='') return ''; return (v<0?'(':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+(v<0?')':''); }
+function splitRefs(s){ return String(s||'').split(/[,;]\s*/).map(x=>x.trim()).filter(Boolean); }
+function yes(v){ return v === true || /^(yes|true|x|✓)$/i.test(String(v).trim()); }
+function statCls(s){ return 'chip stat-' + String(s||'').replace(/\s+/g,'-'); }
+function today(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function nowStamp(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+/* ---------- save queue (survives a dropped connection) ---------- */
+function setSync(){
+  const n = S.queue.length, el = document.getElementById('sync');
+  if (S.c && navigator.onLine!==false && !AUTH.valid()) { el.innerHTML = `<button class="btn sm" onclick="AUTH.go(false)" title="Your Google sign-in has run out">${n?n+' to save · ':''}Sign in</button>`; }
+  else el.textContent = !S.c ? '' : n ? (navigator.onLine===false ? `Offline · ${n} to save` : `Saving ${n}…`) : 'Saved';
+  if (S.cache && S.c) { LS.set('case.'+S.c.id, S.c); LS.set('queue.'+S.c.id, S.queue); }
+}
+function enqueue(op){ S.queue.push(op); setSync(); flush(); }
+async function flush(){
+  if (S.busy || !S.queue.length) return;
+  S.busy = true;
+  while (S.queue.length) {
+    const op = S.queue[0];
+    try {
+      if (op.kind === 'save') await call('saveRow', S.c.id, op.tab, op.obj);
+      else await call('deleteRow', S.c.id, op.tab, op.key);
+      S.queue.shift(); setSync();
+    } catch (e) { setSync(); S.busy = false; setTimeout(flush, 15000); return; }
+  }
+  S.busy = false; setSync();
+}
+window.addEventListener('online', ()=>{ setSync(); flush(); }); window.addEventListener('offline', setSync);
+
+function upsert(tab, obj){
+  const t = S.c.tabs[tab] || (S.c.tabs[tab] = { headers: TAB[tab].cols.map(c=>c.h), rows: [] });
+  if (!obj._k) { obj._k = Math.random().toString(36).slice(2,10); t.rows.push(obj); }
+  else { const i = t.rows.findIndex(r => r._k === obj._k); if (i>=0) t.rows[i] = Object.assign({}, t.rows[i], obj); else t.rows.push(obj); }
+  enqueue({ kind:'save', tab, obj: Object.assign({}, obj) });
+}
+function removeRow(tab, key){
+  const t = S.c.tabs[tab]; t.rows = t.rows.filter(r => r._k !== key);
+  enqueue({ kind:'delete', tab, key });
+}
+function setField(tab, key, field, val){ const r = rows(tab).find(r=>r._k===key); if (!r) return; r[field] = val; upsert(tab, { _k:key, [field]: val }); render(); }
+function toggle(tab, key, field){ const r = rows(tab).find(r=>r._k===key); setField(tab, key, field, yes(r[field]) ? '' : 'Yes'); }
+function nextId(tab, prefix){ let n=0; rows(tab).forEach(r=>{ const m=String(r.ID||'').match(/(\d+)$/); if(m) n=Math.max(n,+m[1]); }); return prefix + (n+1); }
+
+/* ---------- modules & forum ---------- */
+function forum(){ return caseField('Forum mode') || ''; }
+function modulesOn(){
+  const f = forum(), set = rows('Settings');
+  return SCHEMA.modules.filter(m => {
+    if (S.showAll || !f) return true;
+    const r = set.find(r => r.Module === m.label);
+    if (r && r[f]) return r[f] !== 'No';
+    return m.forums.includes(f);
+  });
+}
+const ICON = {voirdire:'🗣',dashboard:'🏛',theory:'💡',elements:'☑',chronology:'🗓',witnesses:'👤',exhibits:'📎',law:'§',objections:'⚖',jury:'👥',speeches:'🎤',log:'✎',negotiation:'🤝',checklist:'✓'};
+function renderNav(){
+  const mods = modulesOn();
+  document.getElementById('nav').innerHTML = mods.map(m => `<button class="${S.view===m.key?'on':''}" onclick="go('${m.key}')"><span>${ICON[m.key]||'•'}</span>${esc(m.label)}</button>`).join('')
+    + `<div class="sep"></div><button onclick="S.showAll=!S.showAll;render()"><span>${S.showAll?'◉':'○'}</span>Show all modules</button>`
+    + `<button onclick="window.open('${esc(S.c.url)}','_blank')"><span>▦</span>Open the Sheet</button>`;
+  const primary = ['dashboard','witnesses','exhibits','log'];
+  document.getElementById('tabbar').innerHTML = primary.filter(k=>mods.some(m=>m.key===k)).map(k => { const m = SCHEMA.modules.find(x=>x.key===k); return `<button class="${S.view===k?'on':''}" onclick="go('${k}')"><i>${ICON[k]}</i>${esc(m.label.split(' ')[0])}</button>`; }).join('')
+    + `<button onclick="openModules()"><i>☰</i>More</button>`;
+}
+function openModules(){
+  openModal(`<h2 style="margin-top:0">Go to</h2>` + modulesOn().map(m=>`<button class="btn" style="width:100%;text-align:left;margin:4px 0" onclick="closeModal();go('${m.key}')">${ICON[m.key]||''} ${esc(m.label)}</button>`).join('')
+   + `<button class="btn" style="width:100%;margin-top:10px" onclick="S.showAll=!S.showAll;closeModal();render()">${S.showAll?'Show only this forum’s modules':'Show all modules'}</button>`);
+}
+const hist = [];
+function go(view, sel){ hist.push([S.view, S.sel]); S.view = view; S.sel = sel ?? null; document.getElementById('main').scrollTop = 0; render(); }
+function back(){ const h = hist.pop(); if (h) { S.view = h[0]; S.sel = h[1]; render(); } }
+
+/* ---------- rendering ---------- */
+function render(){
+  if (!S.c) return;
+  document.getElementById('title').innerHTML = `${esc(S.c.name)}<small>${esc(forum()||'No forum set')}${caseField('Next event date')?' · next: '+esc(caseField('Next event date')):''}</small>`;
+  renderNav();
+  document.getElementById('fab').style.display = modulesOn().some(m=>m.key==='objections') ? '' : 'none';
+  const v = VIEWS[S.view] || VIEWS.dashboard;
+  document.getElementById('main').innerHTML = v(S.sel);
+  if (document.getElementById('body').classList.contains('split')) renderAside();
+  if (V.no) viewerHeader();
+  setSync();
+}
+function renderAside(){
+  const opts = [['exhibits','Exhibits'],['log','Live log'],['objections','Objections'],['elements','Elements'],['chronology','Chronology']];
+  document.getElementById('aside').innerHTML = `<div class="seg" style="margin-bottom:10px">${opts.map(([k,l])=>`<button class="${S.side===k?'on':''}" onclick="S.side='${k}';renderAside()">${l}</button>`).join('')}</div>` + (VIEWS[S.side])(null, true);
+}
+function toggleSplit(){ document.getElementById('body').classList.toggle('split'); LS.set('split', document.getElementById('body').classList.contains('split')); render(); }
+function toggleSearch(){ const h=document.getElementById('hdr'); h.classList.toggle('searching'); if(h.classList.contains('searching')) document.getElementById('q').focus(); }
+
+function chipsW(ids){ return splitRefs(ids).map(id => { const w = rows('Witnesses').find(r=>r.ID===id); return `<button class="chip acc" onclick="event.stopPropagation();go('witnesses','${esc(id)}')">👤 ${esc(w? w.Name.split(',')[0] : id)}</button>`; }).join(''); }
+function chipsX(nos){ return splitRefs(nos).map(no => { const x = rows('Exhibits').find(r=>r['No.']===no); return `<button class="chip ${x&&/Admitted/.test(x.Status)?'ok':''}" title="${esc(x?x.Description:'')}" onclick="event.stopPropagation();${x&&x.Link?'viewExhibit':'showExhibit'}('${esc(no)}')">📎 ${esc(no)}</button>`; }).join(''); }
+function chipsE(ids){ return splitRefs(ids).map(id => `<button class="chip" onclick="event.stopPropagation();go('elements','${esc(id)}')">☑ ${esc(id)}</button>`).join(''); }
+function editBtn(tab, key, label='Edit'){ return `<button class="btn sm noprint" onclick="event.stopPropagation();openEdit('${tab}','${key}')">${label}</button>`; }
+function addBtn(tab, defaults, label){ return `<button class="btn sm pri noprint" onclick='openEdit("${tab}",null,${JSON.stringify(defaults||{}).replace(/'/g,"&#39;")})'>＋ ${esc(label||'Add')}</button>`; }
+function pdfBtn(title){ return `<button class="btn sm noprint" onclick="savePdf('${esc(title)}')">PDF</button>`; }
+function empty(msg){ return `<div class="empty">${msg}</div>`; }
+function filt(list, q){ q = (q||'').toLowerCase(); return !q ? list : list.filter(r => Object.values(r).join(' ').toLowerCase().includes(q)); }
+function fInput(key, ph){ return `<input type="search" placeholder="${ph||'Filter'}" value="${esc(S.filters[key]||'')}" oninput="S.filters['${key}']=this.value;clearTimeout(window._ft);window._ft=setTimeout(()=>{render();const e=document.querySelector('[data-f=${key}]');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)" data-f="${key}">`; }
+
+const VIEWS = {};
+VIEWS.dashboard = () => {
+  const el = rows('Elements'), ex = rows('Exhibits'), dl = rows('Deadlines').slice().sort((a,b)=>String(a.Date||'9').localeCompare(String(b.Date||'9')));
+  const cnt = s => el.filter(r=>r.Status===s).length;
+  const adm = ex.filter(r=>/Admitted|Stipulated/.test(r.Status)).length;
+  const keyF = ['Caption','Case number','Court / forum','Judge / ALJ / mediator','Courtroom / location','Our client','Our role','Opposing parties','Opposing counsel','Other contacts','Next event','Next event date','Time allotted','Burden summary','Client authority','Clio matter','Status note'];
+  const caseRow = f => rows('Case').find(r=>r.Field===f);
+  return `<div class="row"><h1 class="grow">${esc(caseField('Matter')||S.c.name)}</h1>${pdfBtn('Case dashboard')}</div>
+  <div class="card"><div class="muted small">Theory</div><div class="big">${esc(caseField('One-sentence theory'))||'<span class=muted>Add a one-sentence theory</span>'}</div>
+   <div class="theme">${esc(caseField('Theme line'))}</div>
+   <div class="row noprint">${['One-sentence theory','Theme line'].map(f=>caseRow(f)?editBtn('Case',caseRow(f)._k,'Edit '+f.toLowerCase()):'').join('')}</div></div>
+  <div class="card"><div class="row"><label class="grow"><span class="muted small">Forum mode</span><br>
+   <select onchange="setCaseField('Forum mode',this.value)" style="padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);min-width:240px">
+   <option value="">Choose…</option>${SCHEMA.forums.map(f=>`<option ${forum()===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>
+   <div class="muted small" style="max-width:340px">Changing the forum shows the modules that forum uses. “Show all modules” in the menu brings back the rest.</div></div></div>
+  <div class="grid">
+   <div class="tile tap" onclick="go('elements')"><span class="muted small">Elements proved / at risk / open</span><b>${cnt('Proved')} / ${cnt('At risk')} / ${cnt('Open')}</b></div>
+   <div class="tile tap" onclick="go('exhibits')"><span class="muted small">Exhibits in evidence</span><b>${adm} of ${ex.length}</b></div>
+   <div class="tile tap" onclick="go('witnesses')"><span class="muted small">Witnesses</span><b>${rows('Witnesses').length}</b></div>
+   <div class="tile tap" onclick="go('negotiation')"><span class="muted small">Damages counted (excludes reference rows)</span><b>${money(damagesTotal())||'$0.00'}</b></div>
+   <div class="tile"><span class="muted small">Open deadlines</span><b>${dl.filter(r=>!yes(r.Done)).length}</b></div>
+   <div class="tile tap" onclick="go('gaps')"><span class="muted small">Proof gaps to close</span><b>${gapCount()}</b></div>
+  </div>
+  ${updatesBlock()}
+  <h2>Deadlines</h2>${dl.length? dl.map(r=>`<div class="card row"><span class="check ${yes(r.Done)?'on':''}" onclick="toggle('Deadlines','${r._k}','Done')">${yes(r.Done)?'✓':''}</span><span class="date">${esc(r.Date||'no date')}</span><div class="grow"><div style="${yes(r.Done)?'text-decoration:line-through;opacity:.6':''}">${esc(r.Event)}</div><div class="muted small">${esc(r.Source)}${r.Owner?' · '+esc(r.Owner):''}</div></div>${r.Date&&!yes(r.Done)?calBtn(S.c.name, r.Event, r.Date, r.Source):''}${editBtn('Deadlines',r._k)}</div>`).join('') : empty('No deadlines yet.')}
+  <div class="noprint">${addBtn('Deadlines',{ID:nextId('Deadlines','D')},'Deadline')}</div>
+  <h2>Case facts</h2><div class="card kv">${keyF.map(f=>{const r=caseRow(f); return `<div>${esc(f)}</div><div class="q">${esc(r?r.Value:'')||'<span class=muted>—</span>'} ${r?`<a href="#" class="small noprint" onclick="event.preventDefault();openEdit('Case','${r._k}')">edit</a>`:''}</div>`;}).join('')}
+   <div>Drive folder</div><div>${caseField('Drive folder')?`<a href="${esc(caseField('Drive folder'))}" target="_blank">Open folder</a>`:(S.c.folderUrl?`<a href="${esc(S.c.folderUrl)}" target="_blank">Open folder</a>`:'—')}</div></div>`;
+};
+function setCaseField(f, v){ const r = rows('Case').find(r=>r.Field===f); if (r) setField('Case', r._k, 'Value', v); else { upsert('Case',{Field:f,Value:v}); render(); } }
+function num(a){ const s=String(a??'').trim(); if(!s) return 0; const v=Number(s.replace(/[$,()]/g,'')); return isFinite(v) ? (/^\(.*\)$/.test(s) ? -Math.abs(v) : v) : 0; }
+function damagesTotal(){ return rows('Damages').filter(r=>!/Reference/.test(r.Status)).reduce((t,r)=>t+num(r.Amount),0); }
+
+VIEWS.theory = () => {
+  const order = TAB.Theory.cols.find(c=>c.h==='Type').o, all = rows('Theory');
+  return `<div class="row"><h1 class="grow">Theory &amp; theme</h1>${pdfBtn('Theory and theme')}${addBtn('Theory',{ID:nextId('Theory','T')},'Item')}</div>` +
+   order.map(t => { const list = all.filter(r=>r.Type===t); if(!list.length) return ''; return `<h2>${esc(t)}</h2>` + list.map(r=>`<div class="card tap" onclick="openEdit('Theory','${r._k}')"><div class="q ${t==='Our theory'||t==='Theme'?'big':''}">${esc(r.Text)}</div>${r['Our answer / use']?`<div class="ans" style="margin-top:6px"><b>${t==='Bad fact'||t==='Opponent theory'?'Our answer':'Use'}:</b> ${esc(r['Our answer / use'])}</div>`:''}${r.Source?`<div class="muted small" style="margin-top:4px">${esc(r.Source)}</div>`:''}</div>`).join(''); }).join('') || empty('Nothing here yet.');
+};
+
+VIEWS.elements = (sel, side) => {
+  const all = filt(rows('Elements'), S.filters.el), groups = [...new Set(all.map(r=>r['Claim / defense']||'Other'))];
+  return `${side?'':`<div class="row"><h1 class="grow">Elements &amp; burden</h1><button class="btn sm noprint" onclick="go('gaps')">Proof gaps (${gapCount()})</button>${pdfBtn('Elements matrix')}${addBtn('Elements',{ID:nextId('Elements','E'),Status:'Open'},'Element')}</div>`}
+  <div class="tools">${fInput('el','Filter elements')}</div>` + (groups.map(g => `<h2>${esc(g)}</h2>` + all.filter(r=>(r['Claim / defense']||'Other')===g).map(r => `<div class="card" id="el-${esc(r.ID)}" style="${sel===r.ID?'outline:2px solid var(--focus)':''}">
+    <div class="row"><b>${esc(r.ID)}</b><div class="grow q">${esc(r.Element)}</div>
+     <select class="chip ${statCls(r.Status).replace('chip ','')}" onchange="setField('Elements','${r._k}','Status',this.value)">${TAB.Elements.cols.find(c=>c.h==='Status').o.map(o=>`<option ${r.Status===o?'selected':''}>${o}</option>`).join('')}</select></div>
+    ${r.Authority?`<div class="small muted">${esc(r.Authority)}${r['Burden & standard']?' · '+esc(r['Burden & standard']):''}</div>`:''}
+    <div style="margin-top:4px">${chipsW(r.Witnesses)}${chipsX(r.Exhibits)}</div>
+    ${r.Notes&&!side?`<div class="ans">${esc(r.Notes)}</div>`:''}<div class="noprint" style="margin-top:4px">${editBtn('Elements',r._k)}</div></div>`).join('')).join('') || empty('No elements yet. Break each claim and defense into elements and tie each one to a witness and an exhibit.'));
+};
+
+VIEWS.chronology = (sel, side) => {
+  let all = rows('Chronology').slice().sort((a,b)=>String(a.Date||'9999').localeCompare(String(b.Date||'9999')));
+  if (S.filters.disp) all = all.filter(r=>yes(r.Disputed));
+  all = filt(all, S.filters.ch);
+  return `${side?'':`<div class="row"><h1 class="grow">Chronology</h1>${pdfBtn('Chronology')}${addBtn('Chronology',{ID:nextId('Chronology','C')},'Event')}</div>`}
+  <div class="tools">${fInput('ch','Filter events')}<label class="small"><input type="checkbox" ${S.filters.disp?'checked':''} onchange="S.filters.disp=this.checked;render()"> Disputed only</label></div>` +
+  (all.map(r=>`<div class="card row tap" onclick="openEdit('Chronology','${r._k}')"><span class="date">${esc(r.Date)}</span><div class="grow"><div class="q">${esc(r.Event)}${yes(r.Disputed)?' <span class="chip bad">disputed</span>':''}</div>${r.Significance&&!side?`<div class="ans">${esc(r.Significance)}</div>`:''}<div class="muted small">${esc(r['Source / pinpoint'])} ${chipsX(r.Exhibit)}</div></div></div>`).join('') || empty('No events yet.'));
+};
+
+VIEWS.witnesses = (sel) => {
+  if (sel) return witnessPage(sel);
+  const all = rows('Witnesses').slice().sort((a,b)=>(+a['Call order']||99)-(+b['Call order']||99));
+  const sides = ['Ours','Adverse','Theirs','Neutral'];
+  return `<div class="row"><h1 class="grow">Witnesses</h1>${pdfBtn('Witness list')}${addBtn('Witnesses',{ID:nextId('Witnesses','W'),Side:'Ours'},'Witness')}</div>` +
+   sides.map(sd => { const l = all.filter(r=>(r.Side||'Ours')===sd); if(!l.length) return ''; return `<h2>${sd==='Ours'?'Our witnesses':sd}</h2>` + l.map(r=>{
+     const n = rows('Outlines').filter(o=>o.Witness===r.ID), done = n.filter(o=>yes(o.Done)).length;
+     return `<div class="card tap row" onclick="go('witnesses','${esc(r.ID)}')"><b style="min-width:34px">${esc(r['Call order']||'')}</b><div class="grow"><div><b>${esc(r.Name)}</b> <span class="muted small">${esc(r.ID)}</span></div><div class="muted small">${esc(r.Role)}</div>${r['Subpoena / status']?`<div class="small">${esc(r['Subpoena / status'])}</div>`:''}</div><div class="small muted" style="text-align:right">${r['Time est. (min)']?esc(r['Time est. (min)'])+' min<br>':''}${n.length?done+'/'+n.length+' asked':''}</div></div>`; }).join(''); }).join('') || empty('No witnesses yet.');
+};
+function witnessPage(id){
+  const w = rows('Witnesses').find(r=>r.ID===id); if (!w) return empty('Witness not found.');
+  const outl = rows('Outlines').filter(o=>o.Witness===id), parts = [...new Set(outl.map(o=>o.Part||'Direct'))];
+  const part = S.filters['part.'+id] || parts[0] || (w.Side==='Ours'?'Direct':'Cross');
+  const items = outl.filter(o=>(o.Part||'Direct')===part).sort((a,b)=>(+a.Seq||0)-(+b.Seq||0));
+  const chapters = [...new Set(items.map(o=>o.Chapter||''))];
+  const ps = rows('Prior statements').filter(p=>p.Witness===id);
+  const exh = rows('Exhibits').filter(x=>x['Sponsoring witness']===id);
+  const els = rows('Elements').filter(e=>splitRefs(e.Witnesses).includes(id));
+  return `<div class="row noprint"><button class="btn sm" onclick="back()">‹ Back</button></div>
+  <div class="row"><h1 class="grow">${esc(w.Name)}</h1><button class="btn sm noprint" onclick="witnessPacket('${esc(id)}')">Packet PDF</button>${editBtn('Witnesses',w._k)}</div>
+  <div class="muted">${esc(w.Side)} · ${esc(w.Role)}${w['Time est. (min)']?' · '+esc(w['Time est. (min)'])+' min':''}${w['Subpoena / status']?' · '+esc(w['Subpoena / status']):''}</div>
+  ${w.Summary?`<div class="card q">${esc(w.Summary)}</div>`:''}
+  ${w.Notes?`<div class="card ans">${esc(w.Notes)}</div>`:''}
+  <h2>Outline</h2>
+  <div class="tools"><div class="seg">${(parts.length?parts:[part]).map(p=>`<button class="${p===part?'on':''}" onclick="S.filters['part.${esc(id)}']='${p}';render()">${p}</button>`).join('')}</div>
+   ${addBtn('Outlines',{ID:nextId('Outlines','Q'),Witness:id,Part:part,Seq:(items.length?Math.max(...items.map(o=>+o.Seq||0))+1:1)},'Question')}
+   <button class="btn sm noprint" onclick="openEdit('Outlines',null,{ID:nextId('Outlines','Q'),Witness:'${esc(id)}',Part:prompt('Part (Direct, Cross, Redirect, Recross, Voir dire, Impeachment)','Cross')||'Cross',Seq:1})">New part</button></div>
+  ${chapters.map(ch=>`<h3>${esc(ch||'Questions')}</h3>`+items.filter(o=>(o.Chapter||'')===ch).map(o=>`<div class="card row"><span class="check ${yes(o.Done)?'on':''}" onclick="toggle('Outlines','${o._k}','Done')">${yes(o.Done)?'✓':''}</span><div class="grow" onclick="openEdit('Outlines','${o._k}')" style="cursor:pointer"><div class="q" style="${yes(o.Done)?'opacity:.55':''}">${esc(o['Question / statement'])}</div>${o['Expected answer']?`<div class="ans">↳ ${esc(o['Expected answer'])}</div>`:''}<div class="small muted">${esc(o['Source / pinpoint'])} ${chipsX(o.Exhibit)} ${jumpBtn(o.Exhibit, o['Source / pinpoint'])} ${chipsE(o.Elements)}</div></div></div>`).join('')).join('') || empty('No questions for this part yet.')}
+  ${part==='Cross'||part==='Impeachment'||ps.length?`<h2>Impeachment</h2><div class="card small"><b>Commit</b> the witness to today’s answer. <b>Credit</b> the prior statement: date, setting, duty to be accurate. <b>Confront</b>: read it word for word and stop. Do not ask why.</div>`:''}
+  ${ps.length?`<h3>Prior statements</h3>`+ps.map(p=>`<div class="card tap" onclick="openEdit('Prior statements','${p._k}')"><div class="row"><span class="date">${esc(p.Date)}</span><span class="chip">${esc(p.Form)}</span>${chipsX(p.Exhibit)}</div><div class="q">“${esc(p.Statement)}”</div><div class="muted small">${esc(p.Pinpoint)} ${jumpBtn(p.Exhibit, p.Pinpoint)}</div></div>`).join(''):''}
+  <div class="noprint">${addBtn('Prior statements',{ID:nextId('Prior statements','P'),Witness:id},'Prior statement')}</div>
+  ${exh.length?`<h2>Exhibits this witness sponsors</h2>`+exh.map(x=>exhibitCard(x,true)).join(''):''}
+  ${els.length?`<h2>Elements this witness proves</h2>`+els.map(e=>`<div class="card tap row" onclick="go('elements','${esc(e.ID)}')"><b>${esc(e.ID)}</b><div class="grow">${esc(e.Element)}<div class="muted small">${esc(e['Claim / defense'])}</div></div><span class="${statCls(e.Status)}">${esc(e.Status)}</span></div>`).join(''):''}`;
+}
+
+function exhibitCard(x, compact){
+  return `<div class="card"><div class="row"><b style="min-width:40px">${esc(x['No.'])}</b><div class="grow"><div class="q">${esc(x.Description)}</div><div class="muted small">${esc(x.Date)}${x['Bates / file']?' · '+esc(x['Bates / file']):''} ${chipsW(x['Sponsoring witness'])}</div></div><span class="${statCls(x.Status)}">${esc(x.Status||'—')}</span></div>
+  ${!compact&&x.Foundation?`<div class="ans"><b>Foundation:</b> ${esc(x.Foundation)}</div>`:''}
+  ${!compact&&x['Expected objection']?`<div class="ans"><b>Objection:</b> ${esc(x['Expected objection'])}${x['Our response']?' → '+esc(x['Our response']):''}</div>`:''}
+  ${!compact&&x['Ruling / notes']?`<div class="ans"><b>Notes:</b> ${esc(x['Ruling / notes'])}</div>`:''}
+  ${clipsFor(x)}
+  <div class="row noprint" style="margin-top:6px">${['Offered','Admitted','Excluded'].map(s=>`<button class="btn sm" onclick="setField('Exhibits','${x._k}','Status','${s}')">${s}</button>`).join('')}${x.Link?`<button class="btn sm pri" onclick="event.stopPropagation();viewExhibit('${esc(x['No.'])}')">View</button>`:''}${editBtn('Exhibits',x._k)}${compact?'':addBtn('Clips',{ID:nextId('Clips','CL'),Exhibit:x['No.']},'Clip')}</div></div>`;
+}
+/* ---------- exhibit viewer ---------- */
+const V = { no:null, files:{}, scale:1, doc:null, renders:0 };
+function wide(){ return innerWidth >= 1000; }
+function driveId(url){ const m = String(url||'').match(/\/d\/([-\w]{20,})|[?&]id=([-\w]{20,})|\/folders\/([-\w]{20,})/); return m ? { id: m[1]||m[2]||m[3], folder: !!m[3] } : null; }
+function exList(){ return rows('Exhibits').filter(r=>r.Link); }
+function viewExhibit(no, page){
+  const x = rows('Exhibits').find(r=>r['No.']===no); if (!x) return toast('Exhibit '+no+' is not on the list');
+  if (!x.Link) return showExhibit(no);
+  closeModal();
+  const same = V.no === no;
+  V.goPage = page || null;
+  if (same && page && V.doc) { viewerHeader(); showViewer(); goPdfPage(page); return; }
+  V.no = no; document.body.classList.add('has-ex');
+  viewerHeader();
+  showViewer();
+  if (!same) loadExhibit(x);
+}
+function viewerHeader(){
+  const x = rows('Exhibits').find(r=>r['No.']===V.no); if (!x) return;
+  document.getElementById('vtitle').innerHTML = `<b>Ex. ${esc(x['No.'])}</b> · ${esc(x.Description)}`;
+  document.getElementById('vstat').innerHTML = `<span class="${statCls(x.Status)}">${esc(x.Status||'—')}</span>` + ['Offered','Admitted','Excluded'].map(s=>`<button class="btn sm" onclick="setField('Exhibits','${x._k}','Status','${s}');viewerHeader()">${s}</button>`).join('') + `<button class="btn sm" onclick="showExhibit('${esc(x['No.'])}')" title="Foundation, objection and notes">ⓘ Details</button>`;
+  document.getElementById('vdrive').href = x.Link;
+  document.getElementById('vpill').textContent = '📎 Ex. ' + x['No.'] + ' ›';
+  document.getElementById('exBtn').style.display = '';
+}
+function showViewer(){ if (!V.no) return; document.body.classList.add('viewing'); sizeViewer(); }
+function hideViewer(){ document.body.classList.remove('viewing'); }
+function toggleViewer(){ document.body.classList.contains('viewing') ? hideViewer() : showViewer(); }
+function sizeViewer(){ const h = document.getElementById('hdr'); document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+function stepExhibit(d){ const l = exList(), i = l.findIndex(r=>r['No.']===V.no); if (!l.length) return; const n = l[(i + d + l.length) % l.length]; viewExhibit(n['No.']); }
+function vmsg(html){ document.getElementById('vbody').innerHTML = `<div class="msg">${html}</div>`; const vp = document.getElementById('vpage'); if (vp) vp.style.display = 'none'; }
+async function loadExhibit(x){
+  const ref = driveId(x.Link), body = document.getElementById('vbody'); V.doc = null; V.scale = 1; body.scrollTop = 0;
+  if (!ref) { vmsg(`This link is not a Drive file.<br><br><a class="btn" href="${esc(x.Link)}" target="_blank">Open the link</a>`); return; }
+  if (ref.folder) return loadFolder(ref.id, x);
+  return loadFile(ref.id, x['No.']);
+}
+async function loadFolder(id, x){
+  vmsg('Loading folder…');
+  try { const list = V.files['dir:'+id] || (V.files['dir:'+id] = await call('listFolder', id));
+    if (V.no !== x['No.']) return;
+    document.getElementById('vbody').innerHTML = `<div class="flist card">${list.map(f=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="loadFile('${f.id}','${esc(x['No.'])}', true)"><span>${/video/.test(f.mimeType)?'🎬':/image/.test(f.mimeType)?'🖼':'📄'}</span><div class="grow">${esc(f.name)}<div class="muted small">${(f.size/1048576).toFixed(1)} MB · ${esc(String(f.updated).slice(0,10))}</div></div><span>›</span></div>`).join('')||'<div class="muted">The folder is empty.</div>'}</div>`;
+  } catch(e){ vmsg('Could not open the folder: '+esc(e.message||e)+`<br><br><a class="btn" href="${esc(x.Link)}" target="_blank">Open in Drive</a>`); }
+}
+async function loadFile(id, no, fromFolder){
+  vmsg('Loading exhibit…');
+  let f = V.files[id];
+  try { if (!f) f = V.files[id] = await call('getViewerFile', id); }
+  catch(e){ if (V.no === no) vmsg('Could not load the file: '+esc(e.message||e)); return; }
+  if (V.no !== no) return;
+  const back = fromFolder ? `<div style="padding:8px 10px"><button class="btn sm" onclick="viewExhibitReload()">‹ Back to the folder</button></div>` : '';
+  const driveBtn = `<a class="btn" href="${esc(f.url||('https://drive.google.com/file/d/'+id+'/view'))}" target="_blank">Open in Drive</a>`;
+  V.cur = f;
+  if (f.data && /pdf/.test(f.mimeType)) return renderPdf(f, no, back);
+  if (f.data && /^image\//.test(f.mimeType)) { document.getElementById('vbody').innerHTML = back + `<img class="full" src="${f._url || (f._url = URL.createObjectURL(new Blob([f.bytes], {type: f.mimeType})))}" alt="${esc(f.name)}">`; return; }
+  if (/^(video|audio)\//.test(f.mimeType)) { const t = V.clipAt || 0; V.clipAt = null; const tag = /^audio/.test(f.mimeType) ? 'audio' : 'video';
+    document.getElementById('vbody').innerHTML = back + `<${tag} id="vmedia" controls playsinline preload="metadata" src="media/${esc(id)}" style="width:100%;max-height:calc(100% - ${fromFolder?100:50}px);background:#000"></${tag}>`
+      + `<div class="msg small" style="padding:8px 10px">${esc(f.name)}${f.offline?' · saved on this device':''} · if it does not play, ${driveBtn}</div>`;
+    const v = document.getElementById('vmedia'); if (t) v.addEventListener('loadedmetadata', () => { v.currentTime = t; v.play().catch(()=>{}); }, { once: true });
+    v.addEventListener('error', () => { const m = document.querySelector('#vbody .msg'); if (m) m.innerHTML = esc(f.name) + ' could not play here' + (navigator.onLine===false ? ' (not saved on this device)' : '') + '. ' + driveBtn; }, { once: true });
+    return; }
+  vmsg(back + `${esc(f.name)}<br><span class="small">${f.tooBig ? 'This file is too large to show inside the notebook.' : 'This kind of file cannot be shown inside the notebook.'}</span><br><br>${driveBtn}`);
+}
+function viewExhibitReload(){ const x = rows('Exhibits').find(r=>r['No.']===V.no); if (x) loadExhibit(x); }
+let pdfjsReady = null;
+function loadPdfJs(){
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'pdf.min.js';
+    s.onload = () => { try {
+        const w = new URL('pdf.worker.min.js', location.href).href;
+        try { window.pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`importScripts('${w}')`], {type:'text/javascript'}))); }
+        catch(e) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = w; }
+        res(window.pdfjsLib); } catch(e){ rej(e); } };
+    s.onerror = () => { pdfjsReady = null; rej(new Error('The PDF viewer could not load. Check the connection.')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+async function renderPdf(f, no, back){
+  try {
+    const lib = await loadPdfJs();
+    if (!f.bytes) { const bin = atob(f.data); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); f.bytes = u; }
+    const doc = await lib.getDocument({ data: f.bytes.slice(0), isEvalSupported: false }).promise;
+    if (V.no !== no) return;
+    V.doc = doc; V.back = back || ''; drawPdf();
+  } catch(e){ vmsg('Could not show the PDF: '+esc(e.message||e)+`<br><br><a class="btn" href="${esc(f.url||'#')}" target="_blank">Open in Drive</a>`); }
+}
+async function drawPdf(){
+  const doc = V.doc; if (!doc) return; const body = document.getElementById('vbody'), run = ++V.renders;
+  const keep = body.scrollHeight ? body.scrollTop / body.scrollHeight : 0;
+  const avail = Math.max(240, body.clientWidth - 20), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  body.innerHTML = V.back + `<div class="muted small" style="color:#ddd;text-align:center;padding:6px">${doc.numPages} page${doc.numPages>1?'s':''}</div>`;
+  const holders = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const page = await doc.getPage(n); if (run !== V.renders) return;
+    const base = page.getViewport({ scale: 1 }), css = (avail / base.width) * V.scale, vp = page.getViewport({ scale: css * dpr });
+    const c = document.createElement('canvas'); c.className = 'pg'; c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    c.style.width = Math.floor(vp.width / dpr) + 'px'; c.style.height = Math.floor(vp.height / dpr) + 'px'; c.dataset.n = n;
+    body.appendChild(c); holders.push([c, page, vp]);
+  }
+  body.scrollTop = keep * body.scrollHeight;
+  document.getElementById('vpage').style.display = '';
+  if (V.goPage) { const p = V.goPage; V.goPage = null; setTimeout(()=>goPdfPage(p), 50); }
+  const draw = ([c, page, vp]) => { if (c.dataset.done) return; c.dataset.done = 1; page.render({ canvasContext: c.getContext('2d'), viewport: vp }); };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const h = holders.find(h => h[0] === e.target); if (h) draw(h); io.unobserve(e.target); } }), { root: body, rootMargin: '800px 0px' }); holders.forEach(h => io.observe(h[0])); }
+  else holders.forEach(draw);
+}
+function zoomViewer(d){ if (!V.doc) return; V.scale = d === 0 ? 1 : Math.max(0.5, Math.min(4, V.scale * (d > 0 ? 1.25 : 0.8))); drawPdf(); }
+let _rz; window.addEventListener('resize', () => { clearTimeout(_rz); _rz = setTimeout(() => { sizeViewer(); if (V.doc && document.body.classList.contains('viewing') && V.scale === 1) drawPdf(); }, 300); });
+function showExhibit(no){ const x = rows('Exhibits').find(r=>r['No.']===no); if(!x) return toast('Exhibit '+no+' is not on the list'); openModal(`<h2 style="margin-top:0">Exhibit ${esc(no)}</h2>`+exhibitCard(x)+`<button class="btn" onclick="closeModal()">Close</button>`); }
+VIEWS.exhibits = (sel, side) => {
+  const st = S.filters.xs || 'All', list0 = rows('Exhibits'), list = filt(list0.filter(r=>st==='All'||r.Status===st||(st==='In evidence'&&/Admitted|Stipulated/.test(r.Status))||(st==='Not yet offered'&&!/Offered|Admitted|Excluded|Withdrawn|Stipulated/.test(r.Status))), S.filters.x);
+  return `${side?'':`<div class="row"><h1 class="grow">Exhibits</h1>${pdfBtn('Exhibit list')}${addBtn('Exhibits',{Status:'Identified'},'Exhibit')}</div>`}
+  <div class="tools">${fInput('x','Filter exhibits')}<select onchange="S.filters.xs=this.value;render()">${['All','Not yet offered','Offered','In evidence','Excluded'].map(o=>`<option ${st===o?'selected':''}>${o}</option>`).join('')}</select><span class="muted small">${list0.filter(r=>/Admitted|Stipulated/.test(r.Status)).length} of ${list0.length} in evidence</span></div>` +
+   (list.map(x=>exhibitCard(x, side)).join('') || empty('No exhibits match.'));
+};
+
+/* ---------- proof gaps ---------- */
+function gapData(){
+  const el = rows('Elements'), ex = rows('Exhibits'), wi = rows('Witnesses'), ou = rows('Outlines');
+  const wids = new Set(wi.map(r=>r.ID)), xids = new Set(ex.map(r=>r['No.'])), eids = new Set(el.map(r=>r.ID));
+  const live = r => !/^(Proved|Conceded|N\/A)$/.test(r.Status||'');
+  const g = {};
+  g.noW = el.filter(r=>live(r) && !splitRefs(r.Witnesses).length);
+  g.noX = el.filter(r=>live(r) && !splitRefs(r.Exhibits).length);
+  g.risk = el.filter(r=>r.Status==='At risk');
+  g.noSp = ex.filter(r=>!r['Sponsoring witness'] && !/Withdrawn|Stipulated|Admitted/.test(r.Status||''));
+  g.noLink = ex.filter(r=>!r.Link);
+  g.untied = ex.filter(x=>!splitRefs(x.Elements).length && !el.some(e=>splitRefs(e.Exhibits).includes(x['No.'])) && !/Withdrawn/.test(x.Status||''));
+  g.noOut = wi.filter(w=>w.Side!=='Neutral' && !/records custodian/i.test(w.Name||'') && !ou.some(o=>o.Witness===w.ID));
+  g.promises = rows('Speeches').filter(r=>yes(r.Promise) && r.Proved!=='Yes');
+  g.law = rows('Law').filter(r=>r.Verified!=='Verified');
+  const miss = [], add = (where, id, kind, set) => splitRefs(id).forEach(v => { if (!set.has(v)) miss.push({where, id:v, kind}); });
+  el.forEach(r=>{ add('Element '+r.ID, r.Witnesses, 'witness', wids); add('Element '+r.ID, r.Exhibits, 'exhibit', xids); });
+  ou.forEach(r=>{ add('Outline '+r.ID, r.Witness, 'witness', wids); add('Outline '+r.ID, r.Exhibit, 'exhibit', xids); add('Outline '+r.ID, r.Elements, 'element', eids); });
+  rows('Prior statements').forEach(r=>{ add('Prior statement '+r.ID, r.Witness, 'witness', wids); add('Prior statement '+r.ID, r.Exhibit, 'exhibit', xids); });
+  ex.forEach(r=>{ add('Exhibit '+r['No.'], r['Sponsoring witness'], 'witness', wids); add('Exhibit '+r['No.'], r.Elements, 'element', eids); });
+  rows('Chronology').forEach(r=>add('Chronology '+r.ID, r.Exhibit, 'exhibit', xids));
+  rows('Clips').forEach(r=>add('Clip '+r.ID, r.Exhibit, 'exhibit', xids));
+  g.miss = miss;
+  return g;
+}
+function gapCount(){ const g = gapData(); return g.noW.length + g.noX.length + g.noSp.length + g.noLink.length + g.noOut.length + g.miss.length + g.promises.length; }
+VIEWS.gaps = () => {
+  const g = gapData();
+  const sec = (title, why, list, fn) => list.length ? `<h2>${esc(title)} <span class="muted small">(${list.length})</span></h2><div class="muted small" style="margin:-4px 0 6px">${why}</div>` + list.map(fn).join('') : '';
+  const elC = r => `<div class="card tap row" onclick="go('elements','${esc(r.ID)}')"><b>${esc(r.ID)}</b><div class="grow">${esc(r.Element)}<div class="muted small">${esc(r['Claim / defense'])}</div></div><span class="${statCls(r.Status)}">${esc(r.Status||'—')}</span></div>`;
+  const exC = r => `<div class="card tap row" onclick="showExhibit('${esc(r['No.'])}')"><b>${esc(r['No.'])}</b><div class="grow">${esc(r.Description)}</div><span class="${statCls(r.Status)}">${esc(r.Status||'—')}</span></div>`;
+  const body = sec('Elements with no witness', 'Someone has to testify to each element you must prove.', g.noW, elC)
+   + sec('Elements with no exhibit', 'Add the document that proves it, or note that testimony alone carries it.', g.noX, elC)
+   + sec('Elements at risk', 'Marked at risk on the Elements page.', g.risk, elC)
+   + sec('Exhibits with no sponsoring witness', 'Who lays the foundation?', g.noSp, exC)
+   + sec('Exhibits with no file link', 'They cannot open in the viewer.', g.noLink, exC)
+   + sec('Exhibits tied to no element', 'Either tie them to an element or ask whether you need them.', g.untied, exC)
+   + sec('Witnesses with no outline', 'Ours, adverse and theirs need at least a few questions.', g.noOut, w => `<div class="card tap row" onclick="go('witnesses','${esc(w.ID)}')"><b>${esc(w.ID)}</b><div class="grow">${esc(w.Name)}<div class="muted small">${esc(w.Side)} · ${esc(w.Role)}</div></div><span>›</span></div>`)
+   + sec('Promises not yet proved', 'Points in an opening or mediation statement marked as a promise.', g.promises, r => `<div class="card tap" onclick="openEdit('Speeches','${r._k}')"><div class="muted small">${esc(r.Speech)}</div><div class="q">${esc(r.Point)}</div></div>`)
+   + sec('References to IDs that do not exist', 'A typo or a deleted row.', g.miss, m => `<div class="card row"><div class="grow">${esc(m.where)} names ${esc(m.kind)} <b>${esc(m.id)}</b>, which is not on the list.</div></div>`)
+   + sec('Authorities not yet verified', 'Confirm before citing them to a court.', g.law, r => `<div class="card tap row" onclick="openEdit('Law','${r._k}')"><div class="grow"><b>${esc(r.Authority)}</b>${r.Pincite?', '+esc(r.Pincite):''}<div class="muted small">${esc(r.Issue)}</div></div><span class="${statCls(r.Verified)}">${esc(r.Verified)}</span></div>`);
+  return `<div class="row noprint"><button class="btn sm" onclick="back()">‹ Back</button></div><div class="row"><h1 class="grow">Proof gaps</h1>${pdfBtn('Proof gaps')}</div>` + (body || empty('No gaps found. Every element has a witness and an exhibit, and every exhibit has a sponsor and a file.'));
+};
+
+/* ---------- proposed updates (weekly refresh) ---------- */
+function updatesBlock(){
+  const up = rows('Updates').filter(r=>(r.Status||'Proposed')==='Proposed'); if (!up.length) return '';
+  return `<h2>Proposed updates <span class="muted small">(${up.length})</span></h2><div class="muted small" style="margin:-4px 0 6px">Found in the file by the weekly refresh. Accept and the next refresh writes them into the notebook; reject and they are dropped.</div>` +
+   up.map(r=>`<div class="card"><div class="row"><span class="date">${esc(r.Found)}</span><span class="chip">${esc(r.Tab)}</span><span class="muted small grow">${esc(r.Source)}</span></div><div class="q">${esc(r['Proposed change'])}</div>${r.Notes?`<div class="ans">${esc(r.Notes)}</div>`:''}<div class="row noprint" style="margin-top:6px"><button class="btn sm pri" onclick="setField('Updates','${r._k}','Status','Accepted')">Accept</button><button class="btn sm" onclick="setField('Updates','${r._k}','Status','Rejected')">Reject</button>${editBtn('Updates',r._k)}</div></div>`).join('');
+}
+
+/* ---------- calendar links ---------- */
+function calBtn(caseName, what, date, details){
+  const d = String(date||'').replace(/-/g,''); if (!/^\d{8}$/.test(d)) return '';
+  const nx = new Date(date+'T12:00:00'); nx.setDate(nx.getDate()+1); const e = nx.toISOString().slice(0,10).replace(/-/g,'');
+  const u = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('[TN] ' + caseName + ': ' + what) + '&dates=' + d + '/' + e + '&details=' + encodeURIComponent((details||'') + '\nFrom the JKW Trial Notebook');
+  return `<a class="btn sm noprint" href="${u}" target="_blank" rel="noopener" title="Add to Google Calendar" onclick="event.stopPropagation()">📅</a>`;
+}
+
+/* ---------- this week, across every case ---------- */
+async function goWeek(){
+  S.c = null; document.getElementById('title').innerHTML = 'JKW Trial Notebook';
+  const main = document.getElementById('main'); main.innerHTML = empty('Gathering deadlines from every case…');
+  if (!S.cases.length) { try { const r = await call('listCases'); S.cases = r.cases; } catch(e){ S.cases = LS.get('cases')||[]; } }
+  const list = S.cases.filter(c=>!c.master);
+  const got = await Promise.all(list.map(c => call('getCase', c.id).then(d => { if (LS.get('cache.on')) LS.set('wk.'+c.id, {name:d.name, tabs:{Case:d.tabs.Case, Deadlines:d.tabs.Deadlines, Checklist:d.tabs.Checklist, Updates:d.tabs.Updates}}); return {c, d}; }).catch(() => ({c, d: LS.get('wk.'+c.id), stale:true}))));
+  const t0 = today(), end = new Date(); end.setDate(end.getDate()+14); const t1 = end.toISOString().slice(0,10);
+  const items = []; let stale = 0, missing = 0;
+  got.forEach(({c, d, stale:st}) => {
+    if (!d) { missing++; return; } if (st) stale++;
+    const R = tab => (d.tabs[tab] && d.tabs[tab].rows) || [];
+    const name = (d.name || c.name);
+    R('Deadlines').forEach(r => { if (r.Date && !yes(r.Done) && r.Date <= t1) items.push({date:r.Date, id:c.id, name, kind:'Deadline', text:r.Event, src:r.Source}); });
+    R('Checklist').forEach(r => { if (r.Due && !yes(r.Done) && r.Due <= t1) items.push({date:r.Due, id:c.id, name, kind:'Checklist', text:r.Item, src:r.Owner}); });
+    const ne = R('Case').find(r=>r.Field==='Next event date'), nev = R('Case').find(r=>r.Field==='Next event');
+    if (ne && ne.Value && ne.Value >= t0 && ne.Value <= t1) items.push({date:ne.Value, id:c.id, name, kind:'Next event', text:nev?nev.Value:'Next event'});
+    const up = R('Updates').filter(r=>(r.Status||'Proposed')==='Proposed').length;
+    if (up) items.push({date:'', id:c.id, name, kind:'Updates', text: up + ' proposed update' + (up>1?'s':'') + ' to review'});
+  });
+  const over = items.filter(i=>i.date && i.date < t0).sort((a,b)=>a.date.localeCompare(b.date));
+  const soon = items.filter(i=>i.date && i.date >= t0).sort((a,b)=>a.date.localeCompare(b.date));
+  const review = items.filter(i=>!i.date);
+  const card = i => `<div class="card row"><span class="date">${esc(i.date||'')}</span><div class="grow"><div><span class="chip ${i.kind==='Next event'?'acc':''}">${esc(i.kind)}</span> ${esc(i.text)}</div><div class="muted small">${esc(i.name)}${i.src?' · '+esc(i.src):''}</div></div>${i.date?calBtn(i.name, i.text, i.date, i.src):''}<button class="btn sm" onclick="openCase('${i.id}')">Open ›</button></div>`;
+  let last = '';
+  const dayHead = i => { const h = i.date === t0 ? 'Today' : new Date(i.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long', month:'short', day:'numeric'}); if (h === last) return ''; last = h; return `<h3>${esc(h)}</h3>`; };
+  main.innerHTML = `<div class="row"><button class="btn sm" onclick="goCases()">‹ Cases</button></div><h1>This week and next</h1>
+   <div class="muted small">Every case notebook, today through ${esc(t1)}.${stale?' '+stale+' case(s) shown from this device’s copy.':''}${missing?' '+missing+' case(s) could not be read.':''}</div>
+   ${over.length?`<h2>Overdue</h2>`+over.map(card).join(''):''}
+   <h2>Coming up</h2>${soon.length ? soon.map(i=>dayHead(i)+card(i)).join('') : empty('Nothing due in the next two weeks.')}
+   ${review.length?`<h2>To review</h2>`+review.map(card).join(''):''}`;
+}
+
+/* ---------- transcript page jumps ---------- */
+function pageFrom(pin){ const s = String(pin||''); let m = s.match(/(\d+)\s*:\s*\d+/); if (m) return +m[1]; m = s.match(/\bpp?\.\s*(\d+)/i); if (m) return +m[1]; m = s.match(/\bat\s+(\d+)\b/); return m ? +m[1] : null; }
+function pageMap(no){ return LS.get('pg.'+(S.c?S.c.id:'')+'.'+no) || { per:1, off:0 }; }
+function pdfPageFor(no, tp){ const m = pageMap(no); return Math.max(1, Math.ceil(tp / (m.per||1)) + (m.off||0)); }
+function jumpBtn(exNo, pin){ const tp = pageFrom(pin), no = splitRefs(exNo)[0]; if (!tp || !no) return ''; const x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !x.Link) return ''; return `<button class="chip acc noprint" onclick="event.stopPropagation();jumpTo('${esc(no)}',${tp})" title="Open ${esc(no)} at this page">↪ p. ${tp}</button>`; }
+function jumpTo(no, tp){ const pg = pdfPageFor(no, tp); const m = pageMap(no); if (m.per !== 1 || m.off) toast('Transcript p. ' + tp + ' is PDF p. ' + pg); viewExhibit(no, pg); }
+function goPdfPage(n){ if (!V.doc || !n) return; n = Math.max(1, Math.min(V.doc.numPages, n)); const c = document.querySelector('#vbody canvas[data-n="'+n+'"]'); if (c) document.getElementById('vbody').scrollTop = c.offsetTop - 8; document.getElementById('vpgno').value = n; }
+function setPageMap(no){
+  const cur = pageMap(no);
+  const per = parseInt(prompt('Transcript pages on each PDF page (1 for full size, 4 for a condensed transcript)', cur.per), 10) || 1;
+  const first = parseInt(prompt('Which PDF page shows transcript page 1? (count the cover and index pages)', 1 + (cur.off||0)), 10) || 1;
+  LS.set('pg.'+S.c.id+'.'+no, { per, off: first - 1 }); toast('Saved for this exhibit on this device');
+}
+
+/* ---------- open the exhibit in another app ---------- */
+async function shareExhibit(){
+  const f = V.cur; if (!f) return toast('Open a PDF or image first');
+  if (!f.data) { window.open(f.url || '#', '_blank'); return; }
+  if (!f.bytes) { const bin = atob(f.data); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); f.bytes = u; }
+  let name = f.name || 'Exhibit'; if (/pdf/.test(f.mimeType) && !/\.pdf$/i.test(name)) name += '.pdf';
+  const file = new File([f.bytes], name, { type: f.mimeType });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch(e) {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  toast('Downloaded ' + name + '. Open it from your Downloads in PDF Expert or Notability.');
+}
+
+/* ---------- clips (video and audio timestamps) ---------- */
+function secs(t){ const p = String(t||'').trim().split(':').map(Number); if (!p.length || p.some(isNaN)) return 0; return p.reduce((a,b)=>a*60+b, 0); }
+function clipsFor(x){
+  const cl = rows('Clips').filter(c=>splitRefs(c.Exhibit).includes(x['No.'])).sort((a,b)=>String(a.File||'').localeCompare(String(b.File||'')) || secs(a.Start)-secs(b.Start));
+  if (!cl.length) return '';
+  return `<div style="margin-top:6px">${cl.map(c=>`<div class="row small" style="margin:3px 0"><button class="chip acc noprint" onclick="event.stopPropagation();playClip('${c._k}')">▶ ${esc(c.Start||'0:00')}${c.End?'–'+esc(c.End):''}</button><span class="grow">${esc(c.Label)}${c.File?` <span class="muted">· ${esc(c.File)}</span>`:''}${c.Use?` <span class="chip">${esc(c.Use)}</span>`:''}</span><a href="#" class="noprint" onclick="event.preventDefault();event.stopPropagation();openEdit('Clips','${c._k}')">edit</a></div>`).join('')}</div>`;
+}
+async function playClip(key){
+  const c = rows('Clips').find(r=>r._k===key); if (!c) return;
+  const no = splitRefs(c.Exhibit)[0], x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !x.Link) return toast('Link the exhibit to its file first');
+  const ref = driveId(x.Link); if (!ref) return window.open(x.Link, '_blank');
+  closeModal(); V.no = no; document.body.classList.add('has-ex'); viewerHeader(); showViewer();
+  let id = ref.id;
+  if (ref.folder) {
+    try { const list = V.files['dir:'+id] || (V.files['dir:'+id] = await call('listFolder', id)); const f = list.find(f=>f.name===c.File) || list.find(f=>c.File && f.name.toLowerCase().includes(String(c.File).toLowerCase())); if (!f) return vmsg('Clip file “' + esc(c.File||'') + '” is not in the folder.'); id = f.id; }
+    catch(e){ return vmsg('Could not open the folder: ' + esc(e.message||e)); }
+  }
+  V.clipAt = secs(c.Start); loadFile(id, no, !!ref.folder);
+  toast('Playing from ' + (c.Start||'0:00') + (c.End ? ' to ' + c.End : ''), 4000);
+}
+
+/* ---------- witness packet ---------- */
+async function witnessPacket(id){
+  const w = rows('Witnesses').find(r=>r.ID===id); if (!w) return;
+  const outl = rows('Outlines').filter(o=>o.Witness===id), parts = [...new Set(outl.map(o=>o.Part||'Direct'))];
+  const ps = rows('Prior statements').filter(p=>p.Witness===id), exh = rows('Exhibits').filter(x=>x['Sponsoring witness']===id || outl.some(o=>splitRefs(o.Exhibit).includes(x['No.'])) || ps.some(p=>splitRefs(p.Exhibit).includes(x['No.'])));
+  const els = rows('Elements').filter(e=>splitRefs(e.Witnesses).includes(id));
+  const e = esc;
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35;margin:0.7in}h1{font-size:16pt;margin:0}h2{font-size:13pt;margin:16pt 0 4pt;border-bottom:1px solid #999}h3{font-size:12pt;margin:10pt 0 2pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:3pt 4pt;vertical-align:top;text-align:left;font-size:11pt}.m{color:#444;font-size:11pt}.box{border:1px solid #999;padding:6pt;margin:6pt 0}</style></head><body>
+  <div class="m">${e(S.c.name)} · Witness packet · printed ${nowStamp()}</div>
+  <h1>${e(w.Name)} (${e(w.ID)})</h1><div class="m">${e(w.Side)} · ${e(w.Role)}${w['Time est. (min)']?' · '+e(w['Time est. (min)'])+' min':''}${w['Subpoena / status']?' · '+e(w['Subpoena / status']):''}${w.Contact?' · '+e(w.Contact):''}</div>
+  ${w.Summary?`<div class="box">${e(w.Summary)}</div>`:''}${w.Notes?`<p class="m">${e(w.Notes)}</p>`:''}
+  ${parts.map(p=>`<h2>${e(p)}</h2><table><tr><th style="width:4%">#</th><th style="width:46%">Question / statement</th><th style="width:30%">Expected answer</th><th style="width:20%">Source / exhibit</th></tr>${outl.filter(o=>(o.Part||'Direct')===p).sort((a,b)=>(+a.Seq||0)-(+b.Seq||0)).map(o=>`<tr><td>${e(o.Seq)}</td><td>${o.Chapter?'<b>'+e(o.Chapter)+'</b><br>':''}${e(o['Question / statement'])}</td><td>${e(o['Expected answer'])}</td><td>${e(o['Source / pinpoint'])}${o.Exhibit?'<br>Ex. '+e(o.Exhibit):''}</td></tr>`).join('')}</table>`).join('')}
+  ${ps.length?`<h2>Prior statements</h2><p class="m">Commit, credit, confront. Read it word for word and stop.</p><table><tr><th>Date</th><th>Form</th><th>Statement</th><th>Pinpoint / exhibit</th></tr>${ps.map(p=>`<tr><td>${e(p.Date)}</td><td>${e(p.Form)}</td><td>${e(p.Statement)}</td><td>${e(p.Pinpoint)}${p.Exhibit?'<br>Ex. '+e(p.Exhibit):''}</td></tr>`).join('')}</table>`:''}
+  ${exh.length?`<h2>Exhibits</h2><table><tr><th>No.</th><th>Description</th><th>Foundation</th><th>Objection / response</th></tr>${exh.map(x=>`<tr><td>${e(x['No.'])}</td><td>${e(x.Description)}${x['Bates / file']?'<br><span class="m">'+e(x['Bates / file'])+'</span>':''}${x.Link?'<br><a href="'+e(x.Link)+'">file</a>':''}</td><td>${e(x.Foundation)}</td><td>${e(x['Expected objection'])}${x['Our response']?' → '+e(x['Our response']):''}</td></tr>`).join('')}</table>`:''}
+  ${els.length?`<h2>Elements this witness proves</h2><table>${els.map(x=>`<tr><td>${e(x.ID)}</td><td>${e(x['Claim / defense'])}: ${e(x.Element)}</td><td>${e(x.Status)}</td></tr>`).join('')}</table>`:''}
+  </body></html>`;
+  toast('Building the packet…', 6000);
+  try { const r = await call('makePdf', S.c.id, S.c.name + ' - Witness packet ' + w.Name, html); openModal(`<h2 style="margin-top:0">Packet saved</h2><p>${esc(r.name)} is in “Trial Notebook PDFs” in the case folder. It lists each exhibit with its link; ask Claude for a packet with the exhibits themselves bound in.</p><a class="btn pri" href="${esc(r.url)}" target="_blank">Open PDF</a> <button class="btn" onclick="closeModal()">Close</button>`); }
+  catch(err){ toast('Could not save the packet: '+(err.message||err)); }
+}
+
+VIEWS.law = () => {
+  const law = filt(rows('Law'), S.filters.law), issues = [...new Set(law.map(r=>r.Issue||'Other'))];
+  return `<div class="row"><h1 class="grow">Law &amp; motions</h1>${pdfBtn('Law and motions')}${addBtn('Law',{ID:nextId('Law','L'),Verified:'Unverified'},'Authority')}</div>
+  <div class="tools">${fInput('law','Filter authorities')}</div>` +
+  issues.map(i=>`<h2>${esc(i)}</h2>`+law.filter(r=>(r.Issue||'Other')===i).map(r=>`<div class="card tap" onclick="openEdit('Law','${r._k}')"><div class="row"><div class="grow"><b>${esc(r.Authority)}</b>${r.Pincite?', '+esc(r.Pincite):''}</div><span class="${statCls(r.Verified)}">${esc(r.Verified)}</span></div><div class="q">${esc(r.Proposition)}</div>${r.Use?`<div class="muted small">Use: ${esc(r.Use)}</div>`:''}${r.Link?`<a class="small" href="${esc(r.Link)}" target="_blank" onclick="event.stopPropagation()">Open</a>`:''}</div>`).join('')).join('') +
+  `<h2>Motions</h2>${rows('Motions').map(m=>`<div class="card tap" onclick="openEdit('Motions','${m._k}')"><div class="row"><div class="grow"><b>${esc(m['Motion / issue'])}</b><div class="muted small">${esc(m['Filed by'])} ${esc(m.Date)}</div></div><span class="${statCls(m.Status)}">${esc(m.Status)}</span></div>${m.Ruling?`<div class="ans">Ruling: ${esc(m.Ruling)}</div>`:''}${m.Notes?`<div class="ans">${esc(m.Notes)}</div>`:''}</div>`).join('')||empty('No motions yet.')}
+  <div class="noprint">${addBtn('Motions',{ID:nextId('Motions','M'),Status:'To draft'},'Motion')}</div>`;
+};
+
+function objList(side){
+  const f = forum(), kind = S.filters.ok || 'Objection', q = (S.filters.oq||'').toLowerCase();
+  const list = rows('Objections').filter(r => (kind==='All'||r.Kind===kind) && (!f || !r.Forums || /All/i.test(r.Forums) || r.Forums.includes(f.split(' ')[0])) && (!q || Object.values(r).join(' ').toLowerCase().includes(q)));
+  return `<div class="tools"><input type="search" placeholder="Find an objection" value="${esc(S.filters.oq||'')}" oninput="S.filters.oq=this.value;document.getElementById('objres').innerHTML=objItems()" autofocus>
+   <div class="seg">${['Objection','Foundation','Impeachment','Procedure','All'].map(k=>`<button class="${kind===k?'on':''}" onclick="S.filters.ok='${k}';refreshObj()">${k}</button>`).join('')}</div></div><div id="objres">${objItems(list)}</div>`;
+}
+function objItems(list){
+  if (!list) { const q=(S.filters.oq||'').toLowerCase(), kind=S.filters.ok||'Objection', f=forum(); list = rows('Objections').filter(r=>(kind==='All'||r.Kind===kind)&&(!f||!r.Forums||/All/i.test(r.Forums)||r.Forums.includes(f.split(' ')[0]))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q))); }
+  return list.map(r=>`<details class="card"><summary><div class="row"><b class="grow">${esc(r.Name)}</b><span class="muted small">${esc(r['Rule / source']).slice(0,40)}</span></div></summary>
+    <div class="small muted" style="margin:6px 0">${esc(r['Rule / source'])} ${r.Verified&&r.Verified!=='Verified'?`<span class="${statCls(r.Verified)}">${esc(r.Verified)}</span>`:''}</div>
+    ${r['Make it']?`<div><b>Make it:</b> <span class="q">${esc(r['Make it'])}</span></div>`:''}${r['Respond to it']?`<div style="margin-top:6px"><b>Respond:</b> <span class="q">${esc(r['Respond to it'])}</span></div>`:''}</details>`).join('') || empty('Nothing matches.');
+}
+function refreshObj(){ if (document.getElementById('modal').classList.contains('on')) openObjections(); else render(); }
+VIEWS.objections = (sel, side) => `${side?'':`<div class="row"><h1 class="grow">Objections, foundations &amp; impeachment</h1>${pdfBtn('Objection card')}${addBtn('Objections',{Kind:'Objection',Forums:'All'},'Entry')}</div><p class="muted small">Showing entries for ${esc(forum()||'all forums')}. Anything marked Re-verify was drafted from general knowledge; confirm it before relying on it.</p>`}` + objList(side);
+function openObjections(){ openModal(`<div class="row"><h2 class="grow" style="margin-top:0">Objection panel</h2><button class="btn sm" onclick="closeModal()">Close</button></div>` + objList()); }
+
+VIEWS.jury = () => {
+  const j = rows('Jury').filter(r=>String(r.Seat).trim()!=='').sort((a,b)=>(+a.Seat||99)-(+b.Seat||99));
+  return `<div class="row"><h1 class="grow">Jury &amp; strikes</h1>${pdfBtn('Jury chart')}${addBtn('Jury',{Challenge:'None'},'Juror')}</div>
+  <h2>Seating chart</h2><p class="muted small">Jurors appear here once you give them a seat number (tap a juror on the panel and fill in Seat).</p><div class="grid">${j.map(r=>`<div class="tile seat tap" onclick="openEdit('Jury','${r._k}')"><div class="row"><b class="grow">Seat ${esc(r.Seat)}</b><span class="muted small">#${esc(r['Juror no.'])}</span></div><div>${esc(r.Name)}</div><div>${'★'.repeat(+r.Rating||0)}<span class="muted">${'☆'.repeat(5-(+r.Rating||0))}</span></div>${decision(r)!=='Undecided'?`<span class="chip ${DEC[decision(r)][1]}">${DEC[decision(r)][0]}</span>`:''}<div class="small muted">${esc(String(r['Answers / notes']||'').slice(0,80))}</div></div>`).join('')}</div>
+  <div class="card small">Peremptory strikes used: <b>us ${rows('Jury').filter(r=>r.Challenge==='Peremptory'&&r.By==='Us').length}</b>, <b>them ${rows('Jury').filter(r=>r.Challenge==='Peremptory'&&r.By==='Them').length}</b>${caseField('Peremptory strikes allowed')?' · allowed: '+esc(caseField('Peremptory strikes allowed').replace(/\.$/,'')):''}. For-cause: ${rows('Jury').filter(r=>r.Challenge==='For cause').length}.</div>
+  <div class="card noprint"><button class="btn sm" onclick="S.filters.vtab='Panel';go('voirdire')">👥 Open the jury panel: keep or strike each juror</button></div>
+  <h2>Instructions</h2>${rows('Instructions').map(r=>`<div class="card tap" onclick="openEdit('Instructions','${r._k}')"><div class="row"><b class="grow">${esc(r.Instruction)}</b><span class="${statCls(r.Status)}">${esc(r.Status)}</span></div><div class="muted small">${esc(r.Source)} · ${esc(r['Proposed by'])}</div></div>`).join('')||empty('No instructions yet.')}
+  <div class="noprint">${addBtn('Instructions',{ID:nextId('Instructions','I'),Status:'Proposed'},'Instruction')}</div>`;
+};
+
+VIEWS.voirdire = () => {
+  const tab = S.filters.vtab || 'Panel';
+  const head = `<div class="row"><h1 class="grow">Voir dire</h1>${pdfBtn(tab==='Panel'?'Jury panel':'Voir dire questions')}</div>
+  <div class="seg noprint" style="margin-bottom:12px">${['Panel','Questions'].map(t=>`<button class="${tab===t?'on':''}" onclick="S.filters.vtab='${t}';render()">${t==='Panel'?'👥 Jury panel':'❓ Questions'}</button>`).join('')}</div>`;
+  return head + (tab === 'Panel' ? panelView() : questionsView());
+};
+function jurorNo(r){ const n = parseInt(String(r['Juror no.']).replace(/\D/g,''), 10); return isNaN(n) ? 9999 : n; }
+function decision(r){
+  const c = r.Challenge || 'None', b = r.By || '';
+  if (c === 'Keep') return 'Keep';
+  if (c === 'Excused') return 'Excused';
+  if (c === 'Peremptory') return b === 'Them' ? 'Them' : 'Strike';
+  if (c === 'For cause') return 'Cause';
+  return 'Undecided';
+}
+const DEC = { Undecided:['?',''], Keep:['Keep','ok'], Strike:['Strike (us)','bad'], Cause:['Cause','bad'], Them:['Struck by them','warn'], Excused:['Excused','warn'] };
+function panelView(){
+  const all = rows('Jury').slice().sort((a,b)=>jurorNo(a)-jurorNo(b)), f = S.filters.vdec || 'All';
+  const cnt = k => all.filter(r=>decision(r)===k).length;
+  const allowed = caseField('Peremptory strikes allowed');
+  const list = all.filter(r => f==='All' || (f==='Struck' ? /Strike|Cause|Them/.test(decision(r)) : decision(r)===f));
+  const panelNames = caseField('Names to read to the panel');
+  const wit = rows('Witnesses').slice().sort((a,b)=>(+a['Call order']||99)-(+b['Call order']||99));
+  const nAllowed = (String(allowed).match(/^\s*(\d+)/)||[])[1];
+  const stat = (k, n, col) => `<span class="chip" style="${col?'color:'+col:''}">${n} ${k}</span>`;
+  return `<div class="card" style="padding:8px 10px">${stat('on the panel', all.length)}${stat('undecided', cnt('Undecided'))}${stat('keep', cnt('Keep'), 'var(--ok)')}${stat(nAllowed ? 'of '+nAllowed+' strikes used' : 'our strikes', cnt('Strike'), 'var(--bad)')}${stat('struck by them', cnt('Them'))}${stat('cause', cnt('Cause'))}${stat('excused', cnt('Excused'))}</div>
+  <details class="card"><summary><b>Names to read to the panel</b> <span class="muted small">(“Do you know any of these people?”)</span></summary>
+    ${panelNames ? `<div style="margin-top:8px"><span class="muted small">Parties, counsel and others</span>${panelNames.split(/\s*[;\n]\s*/).filter(Boolean).map(n=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:17px">${esc(n)}</div>`).join('')}</div>` : `<div class="muted small" style="margin-top:8px">Add the parties, counsel and other names to the Case field “Names to read to the panel” (separate them with semicolons).</div>`}
+    <div style="margin-top:10px"><span class="muted small">Witnesses</span>${wit.map(w=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:17px">${esc(w.Name)}</div>`).join('')||'<div class="muted">No witnesses yet.</div>'}</div>
+  </details>
+  <div class="card noprint"><div class="row"><label class="grow"><span class="muted small">Add jurors by number, for example 1-40 or 3, 7, 12</span><br>
+    <input id="vd_add" inputmode="numeric" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg)" onkeydown="if(event.key==='Enter')addJurors()"></label>
+    <button class="btn pri" style="align-self:flex-end" onclick="addJurors()">Add</button></div></div>
+  <div class="tools"><div class="seg">${['All','Undecided','Keep','Struck','Excused'].map(k=>`<button class="${f===k?'on':''}" onclick="S.filters.vdec='${k}';render()">${k}</button>`).join('')}</div></div>
+  ${list.map(jurorCard).join('') || empty(all.length ? 'No jurors match this filter.' : 'Add the panel’s juror numbers above to start.')}
+  <div class="card small"><b>Batson.</b> Record a neutral reason for every strike you make; the app asks for one. If their strikes show a pattern by race or sex, object before the jury is sworn.</div>`;
+}
+function jurorCard(r){
+  const d = decision(r), [lab, cls] = DEC[d];
+  const notes = String(r['Answers / notes']||'');
+  return `<div class="card" style="${d==='Keep'?'border-left:4px solid var(--ok)':/Strike|Cause/.test(d)?'border-left:4px solid var(--bad);opacity:.8':d==='Them'||d==='Excused'?'opacity:.6':''}">
+   <div class="row" style="align-items:center"><b style="font-size:22px;min-width:52px">#${esc(r['Juror no.']||'?')}</b>
+    <div class="grow" onclick="openEdit('Jury','${r._k}')" style="cursor:pointer"><div>${esc(r.Name)||'<span class="muted">Name or description</span>'}${r.Seat?` <span class="muted small">· seat ${esc(r.Seat)}</span>`:''}</div>
+     ${notes?`<div class="ans">${esc(notes.length>160?notes.slice(0,160)+'…':notes)}</div>`:''}${r.Reason?`<div class="ans"><b>Reason:</b> ${esc(r.Reason)}</div>`:''}</div>
+    <span>${[1,2,3,4,5].map(n=>`<span style="cursor:pointer;font-size:20px;color:${n<=(+r.Rating||0)?'var(--gold)':'var(--line)'}" title="${n===1?'1 = strike':n===5?'5 = keep':n}" onclick="setField('Jury','${r._k}','Rating','${n}')">★</span>`).join('')}</span>
+    ${d!=='Undecided'?`<span class="chip ${cls}">${lab}</span>`:''}</div>
+   <div class="row noprint" style="margin-top:8px">${[['Keep','Keep'],['Strike','Strike'],['Cause','Cause'],['Them','Them'],['Excused','Excused'],['Undecided','Clear']].map(([k,l])=>`<button class="btn sm${d===k&&k!=='Undecided'?' pri':''}" onclick="decide('${r._k}','${k}')">${l}</button>`).join('')}
+    <button class="btn sm" onclick="logAnswerFor('${r._k}')">＋ Note</button></div></div>`;
+}
+function decide(key, d){
+  const r = rows('Jury').find(x=>x._k===key); if (!r) return;
+  const set = { Undecided:['None',''], Keep:['Keep','Us'], Strike:['Peremptory','Us'], Cause:['For cause','Us'], Them:['Peremptory','Them'], Excused:['Excused','Court'] }[d];
+  if (d === 'Strike' || d === 'Cause') {
+    openModal(`<h2 style="margin-top:0">${d==='Strike'?'Strike':'Challenge for cause'}: juror #${esc(r['Juror no.'])}</h2>
+     <label class="f"><span>${d==='Strike'?'Neutral reason for the strike, tied to the juror’s answers or conduct (kept for a Batson challenge)':'Ground for cause, in the juror’s own words where possible'}</span><textarea id="dec_r">${esc(r.Reason||'')}</textarea></label>
+     ${d==='Cause'?`<label class="f"><span>Moved by</span><select id="dec_by"><option>Us</option><option>Them</option><option>Court</option></select></label>`:''}
+     <div class="row"><button class="btn pri" onclick="saveDecision('${key}','${d}')">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+    setTimeout(()=>{ const t=document.getElementById('dec_r'); if(t) t.focus(); }, 50);
+    return;
+  }
+  Object.assign(r, { Challenge:set[0], By:set[1] }); upsert('Jury', { _k:key, Challenge:set[0], By:set[1] }); render();
+}
+function saveDecision(key, d){
+  const reason = document.getElementById('dec_r').value.trim();
+  if (d === 'Strike' && !reason) return toast('Add a neutral reason before striking');
+  const by = d === 'Cause' ? document.getElementById('dec_by').value : 'Us';
+  const r = rows('Jury').find(x=>x._k===key), obj = { _k:key, Challenge: d==='Strike'?'Peremptory':'For cause', By: by, Reason: reason };
+  Object.assign(r, obj); upsert('Jury', obj); closeModal(); render();
+}
+function addJurors(){
+  const v = document.getElementById('vd_add').value, have = new Set(rows('Jury').map(r=>String(r['Juror no.']).trim())), nums = [];
+  v.split(/[,\s]+/).filter(Boolean).forEach(part => { const m = part.match(/^(\d+)\s*-\s*(\d+)$/); if (m) { for (let i=+m[1]; i<=+m[2] && nums.length<300; i++) nums.push(String(i)); } else nums.push(part.trim()); });
+  const add = nums.filter(n => n && !have.has(n));
+  if (!add.length) return toast(nums.length ? 'Those jurors are already on the panel' : 'Type juror numbers first');
+  add.forEach(n => upsert('Jury', { 'Juror no.': n, Challenge: 'None' }));
+  toast(`Added ${add.length} juror${add.length>1?'s':''}`); render();
+}
+function logAnswerFor(key){ logAnswer('Note', key); }
+function questionsView(){
+  const civ = /civil|condo|contract|tort/i.test(caseField('Court / forum')+caseField('Caption')) || !/crim/i.test(caseField('Court / forum'));
+  const ap = S.filters.vap || (civ ? 'Civil' : 'Criminal'), ph = S.filters.vph || 'All';
+  const phases = TAB['Voir dire'].cols.find(c=>c.h==='Phase').o;
+  const all = filt(rows('Voir dire').filter(r=>(ap==='All'||!r['Applies to']||r['Applies to']==='All'||r['Applies to']===ap)&&(ph==='All'||r.Phase===ph)), S.filters.vq);
+  const asked = all.filter(r=>yes(r.Asked)).length;
+  return `<div class="row"><span class="muted grow">${asked} of ${all.length} asked</span>${addBtn('Voir dire',{ID:nextId('Voir dire','V'),Phase:'Case-specific','Applies to':ap},'Question')}</div>
+  <div class="card small">In D.C. Superior Court the judge usually asks the standard questions to the whole panel and brings jurors who answer “yes” to the bench one at a time. Send proposed case-specific questions in advance, and confirm the judge’s procedure and the number of strikes. <span class="chip stat-Re-verify">Re-verify</span></div>
+  <div class="tools">${fInput('vq','Filter questions')}
+   <select onchange="S.filters.vap=this.value;render()">${['Civil','Criminal','All'].map(o=>`<option ${ap===o?'selected':''}>${o}</option>`).join('')}</select>
+   <select onchange="S.filters.vph=this.value;render()">${['All',...phases].map(o=>`<option ${ph===o?'selected':''}>${o}</option>`).join('')}</select></div>` +
+  phases.map(p=>{ const l = all.filter(r=>r.Phase===p); if(!l.length) return ''; return `<h2>${esc(p)}</h2>` + l.map(r=>`<div class="card row"><span class="check ${yes(r.Asked)?'on':''}" onclick="toggle('Voir dire','${r._k}','Asked')">${yes(r.Asked)?'✓':''}</span>
+    <div class="grow"><div class="muted small">${esc(r.ID)} · ${esc(r.Topic)}</div><div class="q" style="${yes(r.Asked)?'opacity:.55':''}">${esc(r.Question)}</div>
+     ${r['Listen for']?`<div class="ans"><b>Listen for:</b> ${esc(r['Listen for'])}</div>`:''}${r['Red flag']?`<div class="ans" style="color:var(--bad)"><b>Red flag:</b> ${esc(r['Red flag'])}</div>`:''}${r.Notes?`<div class="ans">${esc(r.Notes)}</div>`:''}
+     <div class="row noprint" style="margin-top:6px"><button class="btn sm pri" onclick="logAnswer('${esc(r.ID)}')">Juror answered…</button>${editBtn('Voir dire',r._k)}</div></div></div>`).join(''); }).join('');
+}
+function logAnswer(qid, pre){
+  const j = rows('Jury').slice().sort((a,b)=>jurorNo(a)-jurorNo(b));
+  openModal(`<h2 style="margin-top:0">${qid==='Note'?'Note on a juror':'Answer to '+esc(qid)}</h2>
+   <label class="f"><span>Juror</span><select id="la_j"><option value="">New juror…</option>${j.map(x=>`<option value="${x._k}" ${pre===x._k?'selected':''}>#${esc(x['Juror no.'])} ${esc(x.Name)}${x.Seat?' · seat '+esc(x.Seat):''}</option>`).join('')}</select></label>
+   <label class="f"><span>New juror number (if not listed)</span><input id="la_no" inputmode="numeric"></label>
+   <label class="f"><span>What they said</span><textarea id="la_t"></textarea></label>
+   <label class="f"><span>Rating (1 = strike, 5 = keep)</span><select id="la_r"><option></option>${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join('')}</select></label>
+   <div class="row"><button class="btn pri" onclick="saveAnswer('${esc(qid)}')">Save</button><button class="btn" onclick="closeModal()">Cancel</button></div>`);
+}
+function saveAnswer(qid){
+  const k = document.getElementById('la_j').value, t = document.getElementById('la_t').value.trim(), rt = document.getElementById('la_r').value;
+  if (!t) return toast('Write down what the juror said');
+  const line = `[${qid}] ${t}`;
+  if (k) { const r = rows('Jury').find(x=>x._k===k); const obj = { _k:k, 'Answers / notes': (r['Answers / notes']?r['Answers / notes']+'\n':'') + line }; if (rt) obj.Rating = rt; Object.assign(r, obj); upsert('Jury', obj); }
+  else { upsert('Jury', { 'Juror no.': document.getElementById('la_no').value, 'Answers / notes': line, Rating: rt, Challenge:'None' }); }
+  closeModal(); render(); toast('Recorded');
+}
+
+VIEWS.speeches = () => {
+  const all = rows('Speeches'), kinds = [...new Set(all.map(r=>r.Speech||'Opening'))];
+  const ours = all.filter(r=>yes(r.Promise)), theirs = rows('Log').filter(r=>r.Type==='Their promise');
+  return `<div class="row"><h1 class="grow">Opening, closing &amp; argument</h1>${pdfBtn('Speech outlines')}${addBtn('Speeches',{ID:nextId('Speeches','S'),Speech:'Opening',Seq:all.length+1},'Point')}</div>` +
+   kinds.map(k=>`<h2>${esc(k)}</h2>`+all.filter(r=>(r.Speech||'Opening')===k).sort((a,b)=>(+a.Seq||0)-(+b.Seq||0)).map(r=>`<div class="card tap row" onclick="openEdit('Speeches','${r._k}')"><b style="min-width:26px">${esc(r.Seq)}</b><div class="grow"><div class="q">${esc(r.Point)}</div><div class="muted small">${esc(r.Support)}</div></div>${yes(r.Promise)?`<span class="chip acc">promise</span>`:''}</div>`).join('')).join('') +
+   `<h2>Promise tracker</h2><div class="card"><h3 style="margin-top:0">Ours</h3>${ours.map(r=>`<div class="row" style="margin:4px 0"><div class="grow">${esc(r.Point)}</div><select onchange="setField('Speeches','${r._k}','Proved',this.value)">${['','Yes','Partly','No'].map(o=>`<option ${r.Proved===o?'selected':''}>${o||'Proved?'}</option>`).join('')}</select></div>`).join('')||'<div class=muted>Mark points in your opening as promises to track them here.</div>'}
+   <h3>Theirs (from the live log)</h3>${theirs.map(r=>`<div>• ${esc(r.Entry)} <span class="muted small">${esc(r.Timestamp)}</span></div>`).join('')||'<div class=muted>Log their opening promises with the “Their promise” type.</div>'}</div>`;
+};
+
+VIEWS.log = (sel, side) => {
+  const types = TAB.Log.cols.find(c=>c.h==='Type').o, tf = S.filters.lt||'All';
+  const list = rows('Log').filter(r=>tf==='All'||r.Type===tf||(tf==='Flagged'&&yes(r.Flag))).slice().reverse();
+  return `${side?'':`<div class="row"><h1 class="grow">Live log</h1>${pdfBtn('Trial log')}</div>`}
+  <div class="card noprint"><div class="seg" style="margin-bottom:8px">${types.map(t=>`<button class="lt ${S.logType===t?'on':''}" onclick="S.logType='${t}';document.querySelectorAll('.lt').forEach(b=>b.classList.toggle('on',b.dataset.t==='${t}'))" data-t="${t}">${t}</button>`).join('')}</div>
+   <div class="row"><label class="small">Day <input id="logday" value="${esc(S.day)}" style="width:44px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)" onchange="S.day=this.value"></label>
+   <select id="logw" style="max-width:100%;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"><option value="">Witness…</option>${rows('Witnesses').map(w=>`<option value="${esc(w.ID)}" ${S.logW===w.ID?'selected':''}>${esc(w.Name)}</option>`).join('')}</select></div>
+   <textarea id="logtxt" rows="3" placeholder="What happened? (Enter saves, Shift+Enter for a new line)" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--bg)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addLog()}"></textarea>
+   <div class="row" style="margin-top:6px"><button class="btn pri" onclick="addLog()">Add to log</button><label class="small"><input type="checkbox" id="logflag"> Flag</label></div></div>
+  <div class="tools"><select onchange="S.filters.lt=this.value;render()">${['All','Flagged',...types].map(t=>`<option ${tf===t?'selected':''}>${t}</option>`).join('')}</select></div>
+  ${list.map(r=>`<div class="card row"><span class="date">${esc(String(r.Timestamp).slice(5))}<br>Day ${esc(r.Day)}</span><div class="grow"><span class="chip ${r.Type==='Ruling'?'acc':r.Type==='Use in closing'?'ok':r.Type==='Their promise'?'warn':''}">${esc(r.Type)}</span>${r.Witness?chipsW(r.Witness):''}${yes(r.Flag)?'<span class="chip bad">flag</span>':''}<div class="q">${esc(r.Entry)}</div></div>${side?'':editBtn('Log',r._k)}</div>`).join('')||empty('Nothing logged yet.')}`;
+};
+function addLog(){
+  const t = document.getElementById('logtxt'), txt = t.value.trim(); if (!txt) return;
+  S.logW = document.getElementById('logw').value;
+  upsert('Log', { Timestamp: nowStamp(), Day: S.day, Witness: S.logW, Type: S.logType, Entry: txt, Flag: document.getElementById('logflag').checked ? 'Yes' : '' });
+  t.value = ''; render(); setTimeout(()=>{ const n=document.getElementById('logtxt'); if(n) n.focus(); }, 30);
+}
+
+VIEWS.negotiation = () => {
+  const tools = TAB.Negotiation.cols.find(c=>c.h==='Tool').o, n = rows('Negotiation');
+  const dm = rows('Damages');
+  return `<div class="row"><h1 class="grow">Mediation, settlement &amp; damages</h1>${pdfBtn('Mediation prep')}${addBtn('Negotiation',{ID:nextId('Negotiation','N')},'Item')}</div>
+  <p class="muted small">Built on the Voss method: start with the accusation audit, ask calibrated “how” and “what” questions, label what you hear, and hunt for the Black Swans.</p>` +
+   tools.map(t=>{ const l=n.filter(r=>r.Tool===t); return l.length?`<h2>${esc(t)}</h2>`+l.map(r=>`<div class="card tap" onclick="openEdit('Negotiation','${r._k}')"><div class="q">${esc(r.Item)}</div>${r.Notes?`<div class="ans">${esc(r.Notes)}</div>`:''}</div>`).join(''):''; }).join('') +
+  `<h2>Damages</h2><div class="card" style="overflow:auto"><table class="t"><tr><th>Category</th><th>Amount</th><th class="hide-sm">Source</th><th>Status</th></tr>${dm.map(r=>`<tr onclick="openEdit('Damages','${r._k}')" style="cursor:pointer;${/Reference/.test(r.Status)?'opacity:.6':''}"><td>${esc(r.Category)}${r.Notes?`<div class="muted small">${esc(r.Notes)}</div>`:''}</td><td class="num">${money(r.Amount)}</td><td class="hide-sm small">${esc(r['Source / exhibit'])}</td><td class="small">${esc(r.Status)}</td></tr>`).join('')}<tr><th>Total (excludes “Reference” rows)</th><th class="num">${money(damagesTotal())}</th><th class="hide-sm"></th><th></th></tr></table></div>
+  <div class="noprint">${addBtn('Damages',{ID:nextId('Damages','DM'),Status:'Incurred'},'Damages item')}</div>
+  <h2>Offers</h2>${rows('Offers').map(r=>`<div class="card tap row" onclick="openEdit('Offers','${r._k}')"><span class="date">${esc(r.Date)}</span><div class="grow"><b>${esc(r.From)}</b> ${money(r.Amount)}<div class="q small">${esc(r.Terms)}</div>${r['Response / next move']?`<div class="ans">${esc(r['Response / next move'])}</div>`:''}</div></div>`).join('')||empty('No offers yet.')}
+  <div class="noprint">${addBtn('Offers',{ID:nextId('Offers','O'),Date:today()},'Offer')}</div>`;
+};
+
+VIEWS.checklist = () => {
+  const phases = TAB.Checklist.cols.find(c=>c.h==='Phase').o, all = rows('Checklist');
+  const done = all.filter(r=>yes(r.Done)).length;
+  return `<div class="row"><h1 class="grow">Checklist</h1><span class="muted">${done} of ${all.length} done</span>${pdfBtn('Checklist')}${addBtn('Checklist',{ID:nextId('Checklist','K')},'Item')}</div>` +
+  phases.map(p=>{ const l = all.filter(r=>r.Phase===p); return l.length?`<h2>${esc(p)}</h2>`+l.map(r=>`<div class="card row"><span class="check ${yes(r.Done)?'on':''}" onclick="toggle('Checklist','${r._k}','Done')">${yes(r.Done)?'✓':''}</span><div class="grow" onclick="openEdit('Checklist','${r._k}')" style="cursor:pointer;${yes(r.Done)?'opacity:.55':''}">${esc(r.Item)}<div class="muted small">${esc(r.Owner)}${r.Due?' · due '+esc(r.Due):''}</div></div></div>`).join(''):''; }).join('');
+};
+
+VIEWS.search = () => {
+  const q = (S.sel||'').toLowerCase(); if (!q) return empty('Type in the search box.');
+  let out = '';
+  Object.keys(S.c.tabs).forEach(tab => {
+    if (tab==='Settings') return;
+    const hits = rows(tab).filter(r=>Object.entries(r).some(([k,v])=>k!=='_k'&&String(v).toLowerCase().includes(q)));
+    if (!hits.length) return;
+    out += `<h2>${esc(tab)} <span class="muted small">${hits.length}</span></h2>` + hits.slice(0,40).map(r=>{
+      const label = r.Name||r.Event||r.Element||r.Description||r['Question / statement']||r.Text||r.Statement||r.Authority||r.Item||r.Point||r.Entry||r.Field||r.Category||r.Question||r.Instruction||'';
+      const ctx = Object.values(r).map(String).find(v=>v.toLowerCase().includes(q))||'';
+      const id = r.ID||r['No.']||'';
+      const act = tab==='Witnesses'?`go('witnesses','${esc(r.ID)}')`:tab==='Exhibits'?`showExhibit('${esc(r['No.'])}')`:tab==='Outlines'||tab==='Prior statements'?`go('witnesses','${esc(r.Witness)}')`:`openEdit('${tab}','${r._k}')`;
+      return `<div class="card tap" onclick="${act}"><b>${esc(id)}</b> ${esc(String(label).slice(0,140))}<div class="muted small">${esc(ctx.slice(0,200))}</div></div>`; }).join('');
+  });
+  return `<h1>Search: “${esc(S.sel)}”</h1>` + (out || empty('No matches.'));
+};
+
+/* ---------- editor ---------- */
+function openModal(html){ document.getElementById('sheet').innerHTML = html; document.getElementById('modal').classList.add('on'); }
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+function fieldInput(c, v){
+  const n = `name="${esc(c.h)}"`;
+  if (c.t==='long') return `<textarea ${n}>${esc(v)}</textarea>`;
+  if (c.t==='select') return `<select ${n}><option value=""></option>${c.o.map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}${v&&!c.o.includes(String(v))?`<option selected>${esc(v)}</option>`:''}</select>`;
+  if (c.t==='check') return `<select ${n}><option value="">No</option><option ${yes(v)?'selected':''} value="Yes">Yes</option></select>`;
+  if (c.t==='ref' && c.h.includes('itness')) return `<select ${n}><option value=""></option>${rows('Witnesses').map(w=>`<option value="${esc(w.ID)}" ${w.ID===v?'selected':''}>${esc(w.ID)} · ${esc(w.Name)}</option>`).join('')}</select>`;
+  const type = c.t==='date'?'date':c.t==='number'?'number':c.t==='url'?'url':'text';
+  const val = c.t==='date' && !/^\d{4}-\d\d-\d\d$/.test(String(v)) ? '' : v;
+  if (c.t==='date' && v && val==='') return `<input type="text" ${n} value="${esc(v)}">`;
+  return `<input type="${type}" ${c.t==='money'?'inputmode="decimal"':''} ${n} value="${esc(val)}">`;
+}
+function openEdit(tab, key, defaults){
+  const t = TAB[tab], r = key ? rows(tab).find(x=>x._k===key) : Object.assign({}, defaults||{});
+  if (!t || !r) return;
+  const cols = t.cols.filter(c => !(tab==='Case' && c.h==='Field' && key));
+  const extra = headers(tab).filter(h=>!t.cols.some(c=>c.h===h)).map(h=>({h,t:'text'}));
+  openModal(`<form id="ef" onsubmit="event.preventDefault();saveEdit('${tab}','${key||''}')">
+   <div class="row"><h2 class="grow" style="margin-top:0">${key?'Edit':'Add'} · ${esc(tab==='Case'?r.Field:tab)}</h2><button type="button" class="btn sm" onclick="closeModal()">Cancel</button></div>
+   ${cols.concat(extra).map(c=>`<label class="f"><span>${esc(c.h)}${c.t==='refs'?' (IDs, comma separated)':''}</span>${fieldInput(c, r[c.h]??'')}</label>`).join('')}
+   <div class="row"><button class="btn pri" type="submit">Save</button>${key?`<button type="button" class="btn danger" onclick="if(confirm('Delete this row from the Sheet?')){removeRow('${tab}','${key}');closeModal();render()}">Delete</button>`:''}</div></form>`);
+  const first = document.querySelector('#ef textarea, #ef input'); if (first && !key) first.focus();
+}
+function saveEdit(tab, key){
+  const fd = new FormData(document.getElementById('ef')), obj = key ? { _k:key } : {};
+  for (const [k,v] of fd.entries()) obj[k] = (TAB[tab].cols.find(c=>c.h===k)||{}).t==='money'||(TAB[tab].cols.find(c=>c.h===k)||{}).t==='number' ? (v===''?'':Number(String(v).replace(/[$,]/g,''))) : v;
+  upsert(tab, obj); closeModal(); render(); toast('Saved');
+}
+
+/* ---------- PDF packets ---------- */
+async function savePdf(title){
+  const main = document.getElementById('main').cloneNode(true);
+  main.querySelectorAll('.noprint,.tools,button,select,.check').forEach(e=>{ if(e.tagName==='SELECT'){ const s=document.createElement('span'); s.textContent=e.value; e.replaceWith(s);} else if(e.classList&&e.classList.contains('check')){ const s=document.createElement('span'); s.textContent=e.textContent?'[x] ':'[ ] '; e.replaceWith(s);} else if(e.classList&&e.classList.contains('chip')){ const s=document.createElement('span'); s.textContent=' '+e.textContent+' '; e.replaceWith(s);} else e.remove(); });
+  main.querySelectorAll('details').forEach(d=>d.setAttribute('open',''));
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35;margin:0.6in}h1{font-size:16pt;margin:0 0 4pt}h2{font-size:13pt;margin:14pt 0 4pt;border-bottom:1px solid #999}h3{font-size:12pt;margin:10pt 0 2pt}.card{border-bottom:1px solid #ddd;padding:5pt 0;page-break-inside:avoid}.muted,.ans,.small{color:#333;font-size:11pt}.row{display:block}.date{display:inline-block;min-width:80pt}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:3pt;text-align:left;vertical-align:top}.q{white-space:pre-wrap}.empty{display:none}.grid,.kv{display:block}.tile{display:inline-block;width:30%;margin:0 2% 6pt 0;vertical-align:top}</style></head><body><div style="font-size:10pt;color:#555">${esc(S.c.name)} · ${esc(title)} · printed ${nowStamp()}</div>${main.innerHTML}</body></html>`;
+  toast('Saving PDF to Drive…', 6000);
+  try { const r = await call('makePdf', S.c.id, S.c.name + ' - ' + title, html); openModal(`<h2 style="margin-top:0">PDF saved</h2><p>${esc(r.name)} is in the case folder under “Trial Notebook PDFs.” Mark that folder available offline in the Drive app to keep it on this device.</p><a class="btn pri" href="${esc(r.url)}" target="_blank">Open PDF</a> <button class="btn" onclick="closeModal()">Close</button>`); }
+  catch(e){ toast('Could not save the PDF: '+(e.message||e)); }
+}
+
+/* ---------- cases, menu, boot ---------- */
+async function goCases(){
+  S.c = null; V.no = null; V.files = {}; V.doc = null; hideViewer(); document.body.classList.remove('has-ex'); document.getElementById('exBtn').style.display='none'; document.getElementById('subtitle') && (document.getElementById('title').innerHTML = 'JKW Trial Notebook');
+  document.getElementById('nav').innerHTML=''; document.getElementById('tabbar').innerHTML=''; document.getElementById('fab').style.display='none'; document.getElementById('sync').textContent='';
+  document.getElementById('main').innerHTML = empty('Loading cases…');
+  try { const r = await call('listCases'); S.cases = r.cases; S.user = r.user; } catch(e) { S.cases = (LS.get('cases')||[]); }
+  LS.set('cases', S.cases.map(c=>({id:c.id,name:c.name,updated:c.updated,master:c.master})));
+  document.getElementById('main').innerHTML = `<div class="row"><h1 class="grow">Cases</h1><button class="btn pri" onclick="goWeek()">📅 This week</button></div>
+   ${S.cases.filter(c=>!c.master).map(c=>`<div class="card tap row" onclick="openCase('${c.id}')"><div class="grow"><b>${esc(c.name)}</b><div class="muted small">updated ${esc(String(c.updated).slice(0,10))}${savedNote(c.id)}</div></div><span>›</span></div>`).join('') || empty('No case notebooks yet.')}
+   <h2>Start a new case</h2><div class="card"><label class="f"><span>Matter name (becomes “Trial Notebook - name”)</span><input id="nc_name" placeholder="Smith v. Jones"></label>
+   <label class="f"><span>Drive folder link for the matter (optional)</span><input id="nc_folder" placeholder="https://drive.google.com/drive/folders/…"></label>
+   <button class="btn pri" onclick="newCase()">Create notebook</button></div>
+   ${S.cases.some(c=>c.master)?`<p class="muted small">The master template is “Trial Notebook - MASTER TEMPLATE.” New cases are copies of it.</p>`:''}
+   <p class="muted small">${S.user?'Signed in as '+esc(S.user)+'. ':''}Your data stays in your Google Drive.${navigator.onLine===false?' You are offline; cases saved on this device still open.':''}</p>${installHint()}`;
+}
+async function newCase(){
+  const n = document.getElementById('nc_name').value.trim(); if(!n) return toast('Give the matter a name');
+  toast('Creating…', 8000);
+  try { const id = await call('createCase', n, document.getElementById('nc_folder').value.trim()); openCase(id); } catch(e){ toast('Could not create: '+(e.message||e)); }
+}
+async function openCase(id){
+  document.getElementById('main').innerHTML = empty('Opening case…');
+  S.cache = !!LS.get('cache.on');
+  const cached = S.cache ? LS.get('case.'+id) : null;
+  if (cached) { S.c = cached; S.queue = LS.get('queue.'+id)||[]; S.view='dashboard'; render(); }
+  try { const c = await call('getCase', id); if (!S.queue.length) { S.c = c; } else { S.c = c; S.queue.forEach(op=>{ if(op.kind==='save'){ const t=S.c.tabs[op.tab]; const i=t.rows.findIndex(r=>r._k===op.obj._k); if(i>=0) Object.assign(t.rows[i],op.obj); else t.rows.push(op.obj);} }); }
+    S.view = S.view || 'dashboard'; render(); flush(); }
+  catch(e){ if (!cached) document.getElementById('main').innerHTML = empty('Could not open the case: '+esc(e.message||e)); else toast('Working from this device’s copy'); }
+}
+function openMenu(){
+  const on = !!LS.get('cache.on'), dark = document.documentElement.dataset.theme==='dark';
+  openModal(`<h2 style="margin-top:0">Menu</h2>
+   ${S.c?`<button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();openCase('${S.c.id}')">↻ Reload from the Sheet</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="window.open('${esc(S.c.url)}','_blank')">▦ Open the Google Sheet</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();go('search', prompt('Search this case')||'')">🔍 Search</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();go('gaps')">◎ Proof gaps</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();openModules()">☰ All modules</button>`:''}
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();goWeek()">📅 This week, all cases</button>
+   ${S.c&&V.no?`<button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();setPageMap('${esc(V.no)}')">⇅ Transcript page setup for Ex. ${esc(V.no)}</button>`:''}
+   ${S.c?`<button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();saveForCourt()">⬇ Save this case for offline use</button>`:''}
+   <button class="btn" style="width:100%;margin:4px 0" onclick="removeOffline()">Remove offline copies from this device</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="signOut()">Sign out${localStorage.getItem('tn.user')?' ('+esc(localStorage.getItem('tn.user'))+')':''}</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="setTheme('${dark?'light':'dark'}')">${dark?'☀ Light mode':'☾ Dark mode'}</button>
+   <label class="card row" style="cursor:pointer"><input type="checkbox" ${on?'checked':''} onchange="LS.set('cache.on',this.checked);S.cache=this.checked;if(!this.checked){Object.keys(localStorage).filter(k=>k.startsWith('tn.case.')||k.startsWith('tn.queue.')).forEach(k=>localStorage.removeItem(k))}else setSync()"><div class="grow"><b>Keep a copy on this device</b><div class="muted small">Lets an open notebook survive a dropped connection and reopen fast. Leave this off on courthouse or library computers.</div></div></label>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();goCases()">‹ All cases</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal()">Close</button>`);
+}
+function setTheme(t){ document.documentElement.dataset.theme = t; LS.set('theme', t); closeModal(); }
+document.getElementById('q').addEventListener('input', e => { clearTimeout(window._qt); window._qt = setTimeout(()=>{ if(!S.c) return; const v=e.target.value.trim(); if(v){ if(S.view!=='search') hist.push([S.view,S.sel]); S.view='search'; S.sel=v; render(); } else back(); }, 300); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') { if (document.getElementById('modal').classList.contains('on')) closeModal(); else hideViewer(); } if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); document.getElementById('q').focus(); } });
+(function boot(){
+  const th = LS.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light');
+  document.documentElement.dataset.theme = th;
+  if (LS.get('split') && innerWidth >= 1100) document.getElementById('body').classList.add('split');
+  pwaBoot();
+})();
+</script>
+</body>
+</html>
