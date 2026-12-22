@@ -146,6 +146,27 @@ body.has-ex:not(.viewing) #vpill{display:block}
  body.viewing #fab,body.viewing #tabbar{display:none}
  .wide-only{display:none}
 }
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:var(--panel);color:var(--ink);padding:7px 12px;min-height:36px;cursor:pointer}.seg button.on{background:var(--accent);color:#fff}
+.tlwrap{overflow-x:auto;padding:6px;-webkit-overflow-scrolling:touch}.tlwrap svg{display:block}
+.tlvert{position:relative;margin:8px 0 8px 8px;padding-left:22px;border-left:3px solid var(--line)}
+.tlyear{font-weight:700;color:var(--accent);margin:10px 0 4px -22px;padding-left:4px;font-size:15px}
+.tlv{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:var(--shadow)}
+.tlv>i{position:absolute;left:-31px;top:14px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg)}
+.tlv.key{border-color:var(--gold)}.tlv.key>i{width:18px;height:18px;left:-33px;box-shadow:0 0 0 3px var(--gold)}
+.tlv.disp{border-style:dashed;border-color:var(--bad)}.tld{font-size:13px;color:var(--muted)}.tle{font-weight:600}
+.tlgap{position:relative}.tlgap span{position:absolute;left:-18px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);background:var(--bg);padding:0 6px}
+#tlp{position:fixed;inset:0;z-index:70;background:#0f1218;color:#f2f2f2;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
+#tlp.on{display:flex}#tlp button{background:#232a36;color:#fff;border:1px solid #3a4252;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}#tlp button:disabled{opacity:.35}
+.tlp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9aa3b2;font-size:15px}
+.tlp-main{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1100px;margin:0 auto;width:100%}
+.tlp-date{font-size:clamp(22px,4vw,44px);color:#d8b25a;font-weight:700}.tlp-track{font-size:18px;color:#9aa3b2;margin-top:4px}
+.tlp-ev{font-size:clamp(24px,4.6vw,52px);line-height:1.2;font-weight:650;margin-top:10px}.tlp-gap{margin-top:14px;color:#9aa3b2;font-size:16px}
+.tlp-ex{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}.tlp-ex button{background:#d8b25a!important;color:#111!important;border:0!important;font-weight:700}
+.tlp-mini{overflow-x:auto;border-top:1px solid #2c3340;padding-top:6px;max-height:42vh}.tlp-mini svg{display:block}
+.tlp-nav{display:flex;justify-content:space-between;margin-top:10px}
+@media print{.tlwrap{overflow:visible}.tlwrap svg{max-width:100%;height:auto}}
+@media(max-width:759px){.row>h1.grow{flex-basis:100%}}
 @media print{#viewer,#vpill{display:none!important}}
 @media print{header,nav,aside,#fab,#tabbar,.tools,.btn,.noprint{display:none!important}#body{display:block}main{overflow:visible;padding:0}body{background:#fff;color:#000;font:12pt "Times New Roman",serif}.card{box-shadow:none;border:0;border-bottom:1px solid #ccc;border-radius:0}}
 </style>
@@ -590,14 +611,16 @@ async function saveForCourt() {
   for (const f of ids) {
     if (SFC.stop) break;
     const msg = document.getElementById('sfc_msg'); if (msg) msg.textContent = `${done + 1} of ${ids.length}: ${f.label} · ${(bytes / 1048576).toFixed(0)} MB so far`;
-    try { const m = await OFFLINE.save(f.id); bytes += m.size || 0; } catch (e) { errs.push(f.label + ': ' + (e.message || e)); }
+    try { const m = await OFFLINE.save(f.id); bytes += m.size || 0; } catch (e) { errs.push('Not saved: ' + f.label + ': ' + (e.message || e)); }
     done++; const bar = document.getElementById('sfc_bar'); if (bar) bar.style.width = Math.round(100 * done / ids.length) + '%';
   }
-  LS.set('case.' + S.c.id, S.c); LS.set('saved.' + S.c.id, { at: nowStamp(), files: done - errs.length, mb: Math.round(bytes / 1048576) });
+  const ext = rows('Exhibits').filter(x => isExt(x)).map(x => x['No.']);
+  if (ext.length) errs.push('On the external drive, not saved here (bring the drive, or open each one and choose “Keep a copy on this device for court”): Ex. ' + ext.join(', '));
+  LS.set('case.' + S.c.id, S.c); LS.set('saved.' + S.c.id, { at: nowStamp(), files: done - errs.filter(e=>e.startsWith('Not saved')).length, mb: Math.round(bytes / 1048576) });
   let est = ''; try { const e = await navigator.storage.estimate(); est = ` This device is using ${(e.usage / 1073741824).toFixed(1)} GB of ${(e.quota / 1073741824).toFixed(0)} GB available to the notebook.`; } catch (e) {}
-  if (!document.getElementById('sfc_msg')) return toast(`Saved ${done - errs.length} files for offline use`);
-  document.getElementById('sfc_msg').textContent = `${SFC.stop ? 'Stopped. ' : ''}${done - errs.length} of ${ids.length} exhibit files are on this device (${(bytes / 1048576).toFixed(0)} MB), with the notebook itself.${est}`;
-  document.getElementById('sfc_err').innerHTML = errs.length ? 'Not saved: ' + errs.map(esc).join('<br>') : 'Edits made offline are kept on this device and saved to the Sheet when the connection returns.';
+  if (!document.getElementById('sfc_msg')) return toast(`Saved ${done - errs.filter(e=>e.startsWith('Not saved')).length} files for offline use`);
+  document.getElementById('sfc_msg').textContent = `${SFC.stop ? 'Stopped. ' : ''}${done - errs.filter(e=>e.startsWith('Not saved')).length} of ${ids.length} exhibit files are on this device (${(bytes / 1048576).toFixed(0)} MB), with the notebook itself.${est}`;
+  document.getElementById('sfc_err').innerHTML = errs.length ? errs.map(esc).join('<br>') : 'Edits made offline are kept on this device and saved to the Sheet when the connection returns.';
   const b = document.getElementById('sfc_btn'); b.textContent = 'Done'; b.onclick = closeModal;
 }
 
@@ -619,7 +642,7 @@ function savedNote(id) { const s = LS.get('saved.' + id); return s ? ` · <span 
 
 </script>
 <script>
-const SCHEMA = {"tabs": [{"name": "Case", "module": "dashboard", "cols": [{"h": "Field", "t": "text", "w": 200}, {"h": "Value", "t": "long", "w": 520}]}, {"name": "Deadlines", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 200}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Theory", "module": "theory", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Type", "t": "select", "w": 150, "o": ["Our theory", "Theme", "Story beat", "Undisputed fact", "Key admission", "Opponent theory", "Bad fact"]}, {"h": "Text", "t": "long", "w": 420}, {"h": "Our answer / use", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 220}]}, {"name": "Elements", "module": "elements", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Claim / defense", "t": "text", "w": 200}, {"h": "Element", "t": "long", "w": 300}, {"h": "Authority", "t": "text", "w": 220}, {"h": "Burden & standard", "t": "text", "w": 160}, {"h": "Witnesses", "t": "refs", "w": 120}, {"h": "Exhibits", "t": "refs", "w": 120}, {"h": "Status", "t": "select", "w": 100, "o": ["Proved", "At risk", "Open", "Conceded", "N/A"]}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Chronology", "module": "chronology", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 380}, {"h": "Source / pinpoint", "t": "text", "w": 220}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Significance", "t": "long", "w": 280}, {"h": "Disputed", "t": "check", "w": 80}]}, {"name": "Witnesses", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Name", "t": "text", "w": 200}, {"h": "Side", "t": "select", "w": 90, "o": ["Ours", "Theirs", "Adverse", "Neutral"]}, {"h": "Role", "t": "text", "w": 220}, {"h": "Call order", "t": "number", "w": 80}, {"h": "Subpoena / status", "t": "text", "w": 160}, {"h": "Contact", "t": "text", "w": 200}, {"h": "Time est. (min)", "t": "number", "w": 90}, {"h": "Summary", "t": "long", "w": 360}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Outlines", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Part", "t": "select", "w": 100, "o": ["Direct", "Cross", "Redirect", "Recross", "Voir dire", "Impeachment"]}, {"h": "Chapter", "t": "text", "w": 200}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Question / statement", "t": "long", "w": 380}, {"h": "Expected answer", "t": "long", "w": 260}, {"h": "Source / pinpoint", "t": "text", "w": 200}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Prior statements", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Date", "t": "date", "w": 100}, {"h": "Form", "t": "select", "w": 130, "o": ["Deposition", "Affidavit / declaration", "Letter / email", "Report", "Recording", "Prior testimony", "Interview notes", "Other"]}, {"h": "Statement", "t": "long", "w": 400}, {"h": "Pinpoint", "t": "text", "w": 160}, {"h": "Exhibit", "t": "text", "w": 80}]}, {"name": "Exhibits", "module": "exhibits", "cols": [{"h": "No.", "t": "text", "w": 60}, {"h": "Description", "t": "long", "w": 320}, {"h": "Date", "t": "date", "w": 100}, {"h": "Bates / file", "t": "text", "w": 160}, {"h": "Link", "t": "url", "w": 160}, {"h": "Sponsoring witness", "t": "ref", "w": 110}, {"h": "Foundation", "t": "long", "w": 240}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Expected objection", "t": "text", "w": 180}, {"h": "Our response", "t": "long", "w": 240}, {"h": "Status", "t": "select", "w": 120, "o": ["Identified", "Pre-marked", "Exchanged", "Stipulated", "Offered", "Admitted", "Admitted in part", "Excluded", "Withdrawn"]}, {"h": "Ruling / notes", "t": "long", "w": 240}]}, {"name": "Law", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Issue", "t": "text", "w": 200}, {"h": "Authority", "t": "text", "w": 280}, {"h": "Pincite", "t": "text", "w": 80}, {"h": "Proposition", "t": "long", "w": 380}, {"h": "Use", "t": "text", "w": 180}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}, {"h": "Link", "t": "url", "w": 160}]}, {"name": "Motions", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Motion / issue", "t": "long", "w": 300}, {"h": "Filed by", "t": "text", "w": 100}, {"h": "Date", "t": "date", "w": 100}, {"h": "Status", "t": "select", "w": 110, "o": ["To draft", "Drafted", "Filed", "Opposed", "Argued", "Granted", "Granted in part", "Denied", "Reserved", "Withdrawn"]}, {"h": "Ruling", "t": "long", "w": 240}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Objections", "module": "objections", "cols": [{"h": "Kind", "t": "select", "w": 100, "o": ["Objection", "Foundation", "Impeachment", "Procedure"]}, {"h": "Name", "t": "text", "w": 200}, {"h": "Forums", "t": "text", "w": 160}, {"h": "Rule / source", "t": "long", "w": 260}, {"h": "Make it", "t": "long", "w": 300}, {"h": "Respond to it", "t": "long", "w": 320}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}]}, {"name": "Jury", "module": "jury", "cols": [{"h": "Seat", "t": "number", "w": 60}, {"h": "Juror no.", "t": "text", "w": 80}, {"h": "Name", "t": "text", "w": 160}, {"h": "Answers / notes", "t": "long", "w": 360}, {"h": "Rating", "t": "select", "w": 70, "o": ["1", "2", "3", "4", "5"]}, {"h": "Challenge", "t": "select", "w": 110, "o": ["None", "Keep", "Peremptory", "For cause", "Excused"]}, {"h": "By", "t": "select", "w": 80, "o": ["Us", "Them", "Court"]}, {"h": "Reason", "t": "long", "w": 240}]}, {"name": "Voir dire", "module": "voirdire", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 150, "o": ["Standard panel", "Case-specific", "Bench follow-up", "Cause challenge", "Their rehabilitation"]}, {"h": "Topic", "t": "text", "w": 150}, {"h": "Question", "t": "long", "w": 400}, {"h": "Listen for", "t": "long", "w": 260}, {"h": "Red flag", "t": "long", "w": 220}, {"h": "Applies to", "t": "select", "w": 90, "o": ["All", "Civil", "Criminal"]}, {"h": "Asked", "t": "check", "w": 60}, {"h": "Notes", "t": "long", "w": 240}]}, {"name": "Instructions", "module": "jury", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Instruction", "t": "long", "w": 320}, {"h": "Source", "t": "text", "w": 220}, {"h": "Proposed by", "t": "select", "w": 100, "o": ["Us", "Them", "Joint", "Court"]}, {"h": "Status", "t": "select", "w": 100, "o": ["Proposed", "Agreed", "Disputed", "Given", "Refused"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Speeches", "module": "speeches", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Speech", "t": "select", "w": 150, "o": ["Opening", "Closing", "Rebuttal", "Oral argument", "Mediation statement", "Allocution"]}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Point", "t": "long", "w": 380}, {"h": "Support", "t": "text", "w": 220}, {"h": "Promise", "t": "check", "w": 70}, {"h": "Proved", "t": "select", "w": 80, "o": ["Yes", "Partly", "No", ""]}]}, {"name": "Log", "module": "log", "cols": [{"h": "Timestamp", "t": "text", "w": 140}, {"h": "Day", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Type", "t": "select", "w": 130, "o": ["Note", "Ruling", "Objection", "Exhibit", "Use in closing", "Their promise", "To do"]}, {"h": "Entry", "t": "long", "w": 480}, {"h": "Flag", "t": "check", "w": 60}]}, {"name": "Negotiation", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Tool", "t": "select", "w": 160, "o": ["Accusation audit", "Calibrated question", "Label", "Black Swan", "BATNA", "WATNA", "Target", "Walk-away", "Concession plan", "Mediator point", "Term"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Damages", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Category", "t": "text", "w": 300}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Source / exhibit", "t": "text", "w": 200}, {"h": "Status", "t": "select", "w": 160, "o": ["Incurred", "Paid", "Credit", "Estimated", "Continuing", "Reference (not in total)"]}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Offers", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "From", "t": "text", "w": 120}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Terms", "t": "long", "w": 320}, {"h": "Response / next move", "t": "long", "w": 320}]}, {"name": "Checklist", "module": "checklist", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 130, "o": ["Client prep", "Witness prep", "Exhibits", "Logistics", "Bring to court", "Tech check", "Post-hearing"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Due", "t": "date", "w": 100}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Clips", "module": "exhibits", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "File", "t": "text", "w": 200}, {"h": "Start", "t": "text", "w": 80}, {"h": "End", "t": "text", "w": 80}, {"h": "Label", "t": "long", "w": 320}, {"h": "Use", "t": "select", "w": 130, "o": ["Opening", "Direct", "Cross", "Impeachment", "Closing", "Mediation", "Reference"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Updates", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Found", "t": "date", "w": 100}, {"h": "Source", "t": "text", "w": 220}, {"h": "Tab", "t": "text", "w": 120}, {"h": "Proposed change", "t": "long", "w": 420}, {"h": "Status", "t": "select", "w": 110, "o": ["Proposed", "Accepted", "Rejected", "Applied"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Settings", "module": "settings", "cols": [{"h": "Module", "t": "text", "w": 140}, {"h": "Jury trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Bench trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Evidentiary hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Administrative hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Immigration merits", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Mediation / settlement", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Oral argument", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Sentencing", "t": "select", "w": 110, "o": ["Yes", "No"]}]}], "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"], "modules": [{"key": "dashboard", "label": "Dashboard", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "theory", "label": "Theory & theme", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "elements", "label": "Elements", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "chronology", "label": "Chronology", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "witnesses", "label": "Witnesses", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "exhibits", "label": "Exhibits", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "law", "label": "Law & motions", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "objections", "label": "Objections", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Sentencing"]}, {"key": "voirdire", "label": "Voir dire", "forums": ["Jury trial"]}, {"key": "jury", "label": "Jury & strikes", "forums": ["Jury trial"]}, {"key": "speeches", "label": "Opening & closing", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "log", "label": "Live log", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "negotiation", "label": "Mediation & damages", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Mediation / settlement"]}, {"key": "checklist", "label": "Checklist", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}]};
+const SCHEMA = {"tabs": [{"name": "Case", "module": "dashboard", "cols": [{"h": "Field", "t": "text", "w": 200}, {"h": "Value", "t": "long", "w": 520}]}, {"name": "Deadlines", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 200}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Done", "t": "check", "w": 60}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Theory", "module": "theory", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Type", "t": "select", "w": 150, "o": ["Our theory", "Theme", "Story beat", "Undisputed fact", "Key admission", "Opponent theory", "Bad fact"]}, {"h": "Text", "t": "long", "w": 420}, {"h": "Our answer / use", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 220}]}, {"name": "Elements", "module": "elements", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Claim / defense", "t": "text", "w": 200}, {"h": "Element", "t": "long", "w": 300}, {"h": "Authority", "t": "text", "w": 220}, {"h": "Burden & standard", "t": "text", "w": 160}, {"h": "Witnesses", "t": "refs", "w": 120}, {"h": "Exhibits", "t": "refs", "w": 120}, {"h": "Status", "t": "select", "w": 100, "o": ["Proved", "At risk", "Open", "Conceded", "N/A"]}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Chronology", "module": "chronology", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 380}, {"h": "Source / pinpoint", "t": "text", "w": 220}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Significance", "t": "long", "w": 280}, {"h": "Disputed", "t": "check", "w": 80}, {"h": "End date", "t": "date", "w": 100}, {"h": "Track", "t": "text", "w": 140}, {"h": "Key event", "t": "check", "w": 80}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Witnesses", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Name", "t": "text", "w": 200}, {"h": "Side", "t": "select", "w": 90, "o": ["Ours", "Theirs", "Adverse", "Neutral"]}, {"h": "Role", "t": "text", "w": 220}, {"h": "Call order", "t": "number", "w": 80}, {"h": "Subpoena / status", "t": "text", "w": 160}, {"h": "Contact", "t": "text", "w": 200}, {"h": "Time est. (min)", "t": "number", "w": 90}, {"h": "Summary", "t": "long", "w": 360}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Outlines", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Part", "t": "select", "w": 100, "o": ["Direct", "Cross", "Redirect", "Recross", "Voir dire", "Impeachment"]}, {"h": "Chapter", "t": "text", "w": 200}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Question / statement", "t": "long", "w": 380}, {"h": "Expected answer", "t": "long", "w": 260}, {"h": "Source / pinpoint", "t": "text", "w": 200}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Prior statements", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Date", "t": "date", "w": 100}, {"h": "Form", "t": "select", "w": 130, "o": ["Deposition", "Affidavit / declaration", "Letter / email", "Report", "Recording", "Prior testimony", "Interview notes", "Other"]}, {"h": "Statement", "t": "long", "w": 400}, {"h": "Pinpoint", "t": "text", "w": 160}, {"h": "Exhibit", "t": "text", "w": 80}]}, {"name": "Exhibits", "module": "exhibits", "cols": [{"h": "No.", "t": "text", "w": 60}, {"h": "Description", "t": "long", "w": 320}, {"h": "Date", "t": "date", "w": 100}, {"h": "Bates / file", "t": "text", "w": 160}, {"h": "Link", "t": "url", "w": 160}, {"h": "Sponsoring witness", "t": "ref", "w": 110}, {"h": "Foundation", "t": "long", "w": 240}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Expected objection", "t": "text", "w": 180}, {"h": "Our response", "t": "long", "w": 240}, {"h": "Status", "t": "select", "w": 120, "o": ["Identified", "Pre-marked", "Exchanged", "Stipulated", "Offered", "Admitted", "Admitted in part", "Excluded", "Withdrawn"]}, {"h": "Ruling / notes", "t": "long", "w": 240}, {"h": "Storage", "t": "select", "w": 130, "o": ["Google Drive", "External drive", "Paper / physical", "Other"]}, {"h": "External path", "t": "text", "w": 260}]}, {"name": "Law", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Issue", "t": "text", "w": 200}, {"h": "Authority", "t": "text", "w": 280}, {"h": "Pincite", "t": "text", "w": 80}, {"h": "Proposition", "t": "long", "w": 380}, {"h": "Use", "t": "text", "w": 180}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}, {"h": "Link", "t": "url", "w": 160}]}, {"name": "Motions", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Motion / issue", "t": "long", "w": 300}, {"h": "Filed by", "t": "text", "w": 100}, {"h": "Date", "t": "date", "w": 100}, {"h": "Status", "t": "select", "w": 110, "o": ["To draft", "Drafted", "Filed", "Opposed", "Argued", "Granted", "Granted in part", "Denied", "Reserved", "Withdrawn"]}, {"h": "Ruling", "t": "long", "w": 240}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Objections", "module": "objections", "cols": [{"h": "Kind", "t": "select", "w": 100, "o": ["Objection", "Foundation", "Impeachment", "Procedure"]}, {"h": "Name", "t": "text", "w": 200}, {"h": "Forums", "t": "text", "w": 160}, {"h": "Rule / source", "t": "long", "w": 260}, {"h": "Make it", "t": "long", "w": 300}, {"h": "Respond to it", "t": "long", "w": 320}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}]}, {"name": "Jury", "module": "jury", "cols": [{"h": "Seat", "t": "number", "w": 60}, {"h": "Juror no.", "t": "text", "w": 80}, {"h": "Name", "t": "text", "w": 160}, {"h": "Answers / notes", "t": "long", "w": 360}, {"h": "Rating", "t": "select", "w": 70, "o": ["1", "2", "3", "4", "5"]}, {"h": "Challenge", "t": "select", "w": 110, "o": ["None", "Keep", "Peremptory", "For cause", "Excused"]}, {"h": "By", "t": "select", "w": 80, "o": ["Us", "Them", "Court"]}, {"h": "Reason", "t": "long", "w": 240}]}, {"name": "Voir dire", "module": "voirdire", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 150, "o": ["Standard panel", "Case-specific", "Bench follow-up", "Cause challenge", "Their rehabilitation"]}, {"h": "Topic", "t": "text", "w": 150}, {"h": "Question", "t": "long", "w": 400}, {"h": "Listen for", "t": "long", "w": 260}, {"h": "Red flag", "t": "long", "w": 220}, {"h": "Applies to", "t": "select", "w": 90, "o": ["All", "Civil", "Criminal"]}, {"h": "Asked", "t": "check", "w": 60}, {"h": "Notes", "t": "long", "w": 240}]}, {"name": "Instructions", "module": "jury", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Instruction", "t": "long", "w": 320}, {"h": "Source", "t": "text", "w": 220}, {"h": "Proposed by", "t": "select", "w": 100, "o": ["Us", "Them", "Joint", "Court"]}, {"h": "Status", "t": "select", "w": 100, "o": ["Proposed", "Agreed", "Disputed", "Given", "Refused"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Speeches", "module": "speeches", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Speech", "t": "select", "w": 150, "o": ["Opening", "Closing", "Rebuttal", "Oral argument", "Mediation statement", "Allocution"]}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Point", "t": "long", "w": 380}, {"h": "Support", "t": "text", "w": 220}, {"h": "Promise", "t": "check", "w": 70}, {"h": "Proved", "t": "select", "w": 80, "o": ["Yes", "Partly", "No", ""]}]}, {"name": "Log", "module": "log", "cols": [{"h": "Timestamp", "t": "text", "w": 140}, {"h": "Day", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Type", "t": "select", "w": 130, "o": ["Note", "Ruling", "Objection", "Exhibit", "Use in closing", "Their promise", "To do"]}, {"h": "Entry", "t": "long", "w": 480}, {"h": "Flag", "t": "check", "w": 60}]}, {"name": "Negotiation", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Tool", "t": "select", "w": 160, "o": ["Accusation audit", "Calibrated question", "Label", "Black Swan", "BATNA", "WATNA", "Target", "Walk-away", "Concession plan", "Mediator point", "Term"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Damages", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Category", "t": "text", "w": 300}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Source / exhibit", "t": "text", "w": 200}, {"h": "Status", "t": "select", "w": 160, "o": ["Incurred", "Paid", "Credit", "Estimated", "Continuing", "Reference (not in total)"]}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Offers", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "From", "t": "text", "w": 120}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Terms", "t": "long", "w": 320}, {"h": "Response / next move", "t": "long", "w": 320}]}, {"name": "Checklist", "module": "checklist", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 130, "o": ["Client prep", "Witness prep", "Exhibits", "Logistics", "Bring to court", "Tech check", "Post-hearing"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Due", "t": "date", "w": 100}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Clips", "module": "exhibits", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "File", "t": "text", "w": 200}, {"h": "Start", "t": "text", "w": 80}, {"h": "End", "t": "text", "w": 80}, {"h": "Label", "t": "long", "w": 320}, {"h": "Use", "t": "select", "w": 130, "o": ["Opening", "Direct", "Cross", "Impeachment", "Closing", "Mediation", "Reference"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Updates", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Found", "t": "date", "w": 100}, {"h": "Source", "t": "text", "w": 220}, {"h": "Tab", "t": "text", "w": 120}, {"h": "Proposed change", "t": "long", "w": 420}, {"h": "Status", "t": "select", "w": 110, "o": ["Proposed", "Accepted", "Rejected", "Applied"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Settings", "module": "settings", "cols": [{"h": "Module", "t": "text", "w": 140}, {"h": "Jury trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Bench trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Evidentiary hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Administrative hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Immigration merits", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Mediation / settlement", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Oral argument", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Sentencing", "t": "select", "w": 110, "o": ["Yes", "No"]}]}], "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"], "modules": [{"key": "dashboard", "label": "Dashboard", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "theory", "label": "Theory & theme", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "elements", "label": "Elements", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "chronology", "label": "Chronology", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "witnesses", "label": "Witnesses", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "exhibits", "label": "Exhibits", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "law", "label": "Law & motions", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "objections", "label": "Objections", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Sentencing"]}, {"key": "voirdire", "label": "Voir dire", "forums": ["Jury trial"]}, {"key": "jury", "label": "Jury & strikes", "forums": ["Jury trial"]}, {"key": "speeches", "label": "Opening & closing", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "log", "label": "Live log", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "negotiation", "label": "Mediation & damages", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Mediation / settlement"]}, {"key": "checklist", "label": "Checklist", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "client", "label": "Client view", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}]};
 const TAB = Object.fromEntries(SCHEMA.tabs.map(t => [t.name, t]));
 const S = { cases: [], c: null, view: 'dashboard', sel: null, showAll: false, queue: [], busy: false, side: 'exhibits', day: '1', logType: 'Note', filters: {}, cache: false };
 const LS = { get(k){ try { return JSON.parse(localStorage.getItem('tn.'+k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('tn.'+k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem('tn.'+k); } catch(e){} } };
@@ -690,7 +713,7 @@ function modulesOn(){
     return m.forums.includes(f);
   });
 }
-const ICON = {voirdire:'🗣',dashboard:'🏛',theory:'💡',elements:'☑',chronology:'🗓',witnesses:'👤',exhibits:'📎',law:'§',objections:'⚖',jury:'👥',speeches:'🎤',log:'✎',negotiation:'🤝',checklist:'✓'};
+const ICON = {voirdire:'🗣',dashboard:'🏛',theory:'💡',elements:'☑',chronology:'🗓',witnesses:'👤',exhibits:'📎',law:'§',objections:'⚖',jury:'👥',speeches:'🎤',log:'✎',negotiation:'🤝',checklist:'✓',client:'👪'};
 function renderNav(){
   const mods = modulesOn();
   document.getElementById('nav').innerHTML = mods.map(m => `<button class="${S.view===m.key?'on':''}" onclick="go('${m.key}')"><span>${ICON[m.key]||'•'}</span>${esc(m.label)}</button>`).join('')
@@ -728,7 +751,7 @@ function toggleSplit(){ document.getElementById('body').classList.toggle('split'
 function toggleSearch(){ const h=document.getElementById('hdr'); h.classList.toggle('searching'); if(h.classList.contains('searching')) document.getElementById('q').focus(); }
 
 function chipsW(ids){ return splitRefs(ids).map(id => { const w = rows('Witnesses').find(r=>r.ID===id); return `<button class="chip acc" onclick="event.stopPropagation();go('witnesses','${esc(id)}')">👤 ${esc(w? w.Name.split(',')[0] : id)}</button>`; }).join(''); }
-function chipsX(nos){ return splitRefs(nos).map(no => { const x = rows('Exhibits').find(r=>r['No.']===no); return `<button class="chip ${x&&/Admitted/.test(x.Status)?'ok':''}" title="${esc(x?x.Description:'')}" onclick="event.stopPropagation();${x&&x.Link?'viewExhibit':'showExhibit'}('${esc(no)}')">📎 ${esc(no)}</button>`; }).join(''); }
+function chipsX(nos){ return splitRefs(nos).map(no => { const x = rows('Exhibits').find(r=>r['No.']===no); return `<button class="chip ${x&&/Admitted/.test(x.Status)?'ok':''}" title="${esc(x?x.Description:'')}" onclick="event.stopPropagation();${hasFile(x)?'viewExhibit':'showExhibit'}('${esc(no)}')">${isExt(x)?'💽':'📎'} ${esc(no)}</button>`; }).join(''); }
 function chipsE(ids){ return splitRefs(ids).map(id => `<button class="chip" onclick="event.stopPropagation();go('elements','${esc(id)}')">☑ ${esc(id)}</button>`).join(''); }
 function editBtn(tab, key, label='Edit'){ return `<button class="btn sm noprint" onclick="event.stopPropagation();openEdit('${tab}','${key}')">${label}</button>`; }
 function addBtn(tab, defaults, label){ return `<button class="btn sm pri noprint" onclick='openEdit("${tab}",null,${JSON.stringify(defaults||{}).replace(/'/g,"&#39;")})'>＋ ${esc(label||'Add')}</button>`; }
@@ -787,14 +810,371 @@ VIEWS.elements = (sel, side) => {
     ${r.Notes&&!side?`<div class="ans">${esc(r.Notes)}</div>`:''}<div class="noprint" style="margin-top:4px">${editBtn('Elements',r._k)}</div></div>`).join('')).join('') || empty('No elements yet. Break each claim and defense into elements and tie each one to a witness and an exhibit.'));
 };
 
+/* ---------- chronology: list, graphic timeline, presentation ---------- */
+function tlDate(s){
+  const m = String(s||'').trim().match(/^(\d{4})(?:-(\d{1,2}))?(?:-(\d{1,2}))?/); if (!m) return null;
+  return { t: Date.UTC(+m[1], m[2] ? +m[2]-1 : 0, m[3] ? +m[3] : 1), prec: m[3] ? 'd' : m[2] ? 'm' : 'y' };
+}
+const TL_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function tlLabel(s){ const d = tlDate(s); if (!d) return String(s||''); const x = new Date(d.t);
+  return d.prec==='y' ? String(x.getUTCFullYear()) : d.prec==='m' ? TL_MON[x.getUTCMonth()]+' '+x.getUTCFullYear() : TL_MON[x.getUTCMonth()]+' '+x.getUTCDate()+', '+x.getUTCFullYear(); }
+function tlSpan(a, b){ const days = Math.round((b-a)/864e5); if (days < 14) return days+' day'+(days===1?'':'s'); if (days < 70) return Math.round(days/7)+' weeks';
+  const mo = Math.round(days/30.44); if (mo < 24) return mo+' months'; const y = (days/365.25); return (Math.round(y*10)/10)+' years'; }
+const TL_COLORS = { light: ['#1f3a5f','#a8742c','#2e7d4f','#7b4fa0','#1f7a8c','#b3541e','#5d6676'], dark: ['#8fb3e8','#d8b25a','#5ec48a','#c59cf0','#5fc6d6','#f08a5d','#9aa3b2'] };
+function tlEvents(opt){
+  opt = opt || {};
+  let ev = rows('Chronology').map(r => { const a = tlDate(r.Date), b = tlDate(r['End date']); return a ? { r, t: a.t, e: b && b.t > a.t ? b.t : null } : null; }).filter(Boolean);
+  if (opt.client) ev = ev.filter(x => yes(x.r['Show client']));
+  if (opt.key) ev = ev.filter(x => yes(x.r['Key event']));
+  if (opt.q) { const q = opt.q.toLowerCase(); ev = ev.filter(x => Object.values(x.r).join(' ').toLowerCase().includes(q)); }
+  if (opt.disp) ev = ev.filter(x => yes(x.r.Disputed));
+  return ev.sort((a,b) => a.t - b.t || String(a.r.ID).localeCompare(String(b.r.ID), undefined, {numeric:true}));
+}
+function tlTracks(ev){ const t = []; ev.forEach(x => { const k = String(x.r.Track||'').trim() || 'Events'; if (!t.includes(k)) t.push(k); }); return t.length ? t : ['Events']; }
+
+/** Horizontal timeline as SVG. Long quiet stretches are shortened and marked with a break, so clusters stay readable. */
+function tlSvg(ev, o){
+  o = Object.assign({ width: 1000, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', client: false, title: '', hi: null }, o || {});
+  const C = o.theme === 'dark' ? { ink:'#e8ebf0', muted:'#9aa3b2', line:'#3a4252', bg:'#1b2029', bad:'#ff7a70', gold:'#d8b25a' } : { ink:'#1c2230', muted:'#5d6676', line:'#cfcbc0', bg:'#ffffff', bad:'#b3261e', gold:'#a8842c' };
+  const pal = TL_COLORS[o.theme === 'dark' ? 'dark' : 'light'];
+  if (!ev.length) return '';
+  const tracks = tlTracks(ev), lane = 130, left = tracks.length > 1 || tracks[0] !== 'Events' ? 130 : 24, right = 40, top = o.title ? 64 : 18;
+  const perLane = Math.max(...tracks.map(tk => ev.filter(x => (String(x.r.Track||'').trim() || 'Events') === tk).length));
+  const W = o.fit ? o.width : Math.max(o.width, left + right + Math.min(perLane, 80) * 128), H = top + tracks.length * lane + 52;
+  // time -> x with long gaps compressed
+  const ts = [...new Set(ev.flatMap(x => x.e ? [x.t, x.e] : [x.t]))].sort((a,b)=>a-b);
+  const span = Math.max(ts[ts.length-1] - ts[0], 864e5), gaps = ts.slice(1).map((t,i) => t - ts[i]).sort((a,b)=>a-b), med = gaps.length ? gaps[Math.floor(gaps.length/2)] : span;
+  const cap = Math.max(med * 4, 21 * 864e5, span * 0.02), segs = [], breaks = [];
+  let acc = 0; for (let i = 0; i < ts.length; i++) { if (i) { const d = ts[i] - ts[i-1]; if (d > cap * 1.6) { breaks.push([ts[i-1], ts[i], acc + cap/2]); acc += cap; } else acc += d; } segs.push([ts[i], acc]); }
+  const total = Math.max(acc, 864e5), X = t => { let i = segs.findIndex(s => s[0] >= t); if (i < 0) i = segs.length - 1; if (segs[i][0] === t || i === 0) return left + 20 + (segs[i][1] / total) * (W - left - right - 40);
+    const a = segs[i-1], b = segs[i], f = (t - a[0]) / (b[0] - a[0]); return left + 20 + ((a[1] + f * (b[1] - a[1])) / total) * (W - left - right - 40); };
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Timeline of events"><rect width="${W}" height="${H}" fill="${C.bg}"/>`;
+  if (o.title) s += `<text x="24" y="30" font-size="20" font-weight="700" fill="${C.ink}">${esc(o.title)}</text><text x="24" y="50" font-size="12" fill="${C.muted}">${esc(o.sub || '')}</text>`;
+  // lanes
+  tracks.forEach((tk, i) => { const y = top + i * lane; s += `<line x1="${left}" y1="${y + lane/2}" x2="${W - right + 20}" y2="${y + lane/2}" stroke="${C.line}" stroke-width="2"/>`;
+    if (left > 30) s += `<text x="12" y="${y + lane/2 + 4}" font-size="13" font-weight="650" fill="${pal[i % pal.length]}">${esc(tk.length > 16 ? tk.slice(0,15)+'…' : tk)}</text>`; });
+  // axis ticks
+  const axisY = top + tracks.length * lane + 8, y0 = new Date(ts[0]).getUTCFullYear(), y1 = new Date(ts[ts.length-1]).getUTCFullYear(), months = total / (30.44*864e5);
+  const step = months > 48 ? 'y' : months > 5 ? 'm' : 'w', ticks = [];
+  if (step === 'y') for (let y = y0; y <= y1 + 1; y++) ticks.push([Date.UTC(y,0,1), String(y)]);
+  else if (step === 'm') { const every = months > 20 ? 3 : 1; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m += every) ticks.push([Date.UTC(y,m,1), TL_MON[m] + ' ' + y]); }
+  else { let d = ts[0] - ((new Date(ts[0]).getUTCDay()) * 864e5); while (d <= ts[ts.length-1] + 7*864e5) { const x = new Date(d); ticks.push([d, TL_MON[x.getUTCMonth()]+' '+x.getUTCDate()]); d += 7*864e5; } }
+  s += `<line x1="${left}" y1="${axisY}" x2="${W - right + 20}" y2="${axisY}" stroke="${C.muted}" stroke-width="1"/>`;
+  let lastTx = -99;
+  ticks.filter(t => t[0] >= ts[0] - 1 && t[0] <= ts[ts.length-1] + 1 && !breaks.some(b => t[0] > b[0] && t[0] < b[1])).forEach(t => { const x = X(t[0]); if (x - lastTx < 46) return; lastTx = x;
+    s += `<line x1="${x}" y1="${axisY}" x2="${x}" y2="${axisY+5}" stroke="${C.muted}"/><text x="${x}" y="${axisY+19}" font-size="11" text-anchor="middle" fill="${C.muted}">${t[1]}</text>`; });
+  breaks.forEach(b => { const x = left + 20 + (b[2] / total) * (W - left - right - 40);
+    s += `<g><rect x="${x-9}" y="${top}" width="18" height="${tracks.length*lane}" fill="${C.bg}"/><path d="M${x-6} ${axisY-6} l6 -8 l0 16 l6 -8" stroke="${C.muted}" fill="none"/><text x="${x}" y="${axisY+34}" font-size="10" text-anchor="middle" fill="${C.muted}">${tlSpan(b[0], b[1])} later</text></g>`; });
+  const now = Date.now(); if (now > ts[0] && now < ts[ts.length-1]) { const x = X(now); s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${axisY}" stroke="${C.gold}" stroke-dasharray="4 4"/><text x="${x+4}" y="${top+10}" font-size="10" fill="${C.gold}">Today</text>`; }
+  // events: labels alternate above and below the lane, moving outward when they would collide
+  tracks.forEach((tk, li) => {
+    const col = pal[li % pal.length], yc = top + li * lane + lane/2, used = [[], [], [], []], OFF = [-17, 17, -47, 47];
+    const items = ev.filter(x => (String(x.r.Track||'').trim() || 'Events') === tk).map(x => {
+      const label = String(x.r.Event||'').replace(/\s+/g,' '), short = label.length > 34 ? label.slice(0,33).trim()+'…' : label;
+      const dlab = tlLabel(x.r.Date) + (x.e ? ' – ' + tlLabel(x.r['End date']) : '');
+      return { x, x1: X(x.t), x2: x.e ? X(x.e) : null, key: yes(x.r['Key event']), label, short, dlab, w: Math.max(Math.min(34, label.length) * 6.4, dlab.length * 5.4) + 14 };
+    });
+    // key events claim label space first, then the rest in date order; an event with no free space keeps its dot only
+    [...items.filter(i => i.key), ...items.filter(i => !i.key)].forEach(it => {
+      const k = [0,1,2,3].find(k => !used[k].some(([a,b]) => it.x1 < b && it.x1 + it.w > a));
+      if (k !== undefined) { used[k].push([it.x1 - 2, it.x1 + it.w]); it.slot = k; }
+    });
+    items.forEach(it => {
+      const x = it.x, x1 = it.x1, x2 = it.x2, key = it.key, disp = !o.client && yes(x.r.Disputed), hi = o.hi === x.r._k, has = it.slot !== undefined, ly = yc + (has ? OFF[it.slot] : -17);
+      if (x2) s += `<rect x="${x1}" y="${yc-7}" width="${Math.max(6, x2-x1)}" height="14" rx="7" fill="${col}" opacity="${hi?0.9:0.45}"${disp?` stroke="${C.bad}" stroke-dasharray="4 3" stroke-width="2"`:''}/>`;
+      s += `<g class="tlev" data-k="${esc(x.r._k)}" style="cursor:pointer"><title>${esc(it.dlab)}: ${esc(it.label)}</title>`
+        + (has ? `<line x1="${x1}" y1="${yc}" x2="${x1}" y2="${ly + (ly < yc ? 4 : -12)}" stroke="${col}" stroke-width="1" opacity=".6"/>` : '')
+        + `<circle cx="${x1}" cy="${yc}" r="${key?10:6.5}" fill="${hi?C.gold:col}" stroke="${disp?C.bad:(key?C.gold:C.bg)}" stroke-width="${key||disp?3:2}"${disp?' stroke-dasharray="3 2"':''}/>`
+        + (has ? `<text x="${x1+4}" y="${ly}" font-size="12" font-weight="${key?700:500}" fill="${C.ink}">${esc(it.short)}</text>`
+        + `<text x="${x1+4}" y="${ly + (ly < yc ? -13 : 13)}" font-size="10" fill="${C.muted}">${esc(it.dlab)}</text>` : '') + `</g>`;
+    });
+  });
+  if (!o.client && ev.some(x => yes(x.r.Disputed)) || ev.some(x => yes(x.r['Key event']))) {
+    const ly = H - 12, lx = W - right - 300; s += `<g font-size="11" fill="${C.muted}" transform="translate(${lx - left} 0)"><circle cx="${left+6}" cy="${ly-4}" r="6" fill="${pal[0]}" stroke="${C.gold}" stroke-width="3"/><text x="${left+18}" y="${ly}">key event</text>`
+      + (o.client ? '' : `<circle cx="${left+110}" cy="${ly-4}" r="6" fill="${pal[0]}" stroke="${C.bad}" stroke-width="3" stroke-dasharray="3 2"/><text x="${left+122}" y="${ly}">disputed</text>`)
+      + `<rect x="${left+(o.client?100:200)}" y="${ly-10}" width="28" height="12" rx="6" fill="${pal[0]}" opacity=".55"/><text x="${left+(o.client?134:234)}" y="${ly}">period</text></g>`;
+  }
+  return s + '</svg>';
+}
+
+/** Phone-width timeline: a vertical spine with the gaps between events shown to scale. */
+function tlVertical(ev, o){
+  o = o || {}; const pal = TL_COLORS[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'], tracks = tlTracks(ev);
+  let out = '', prev = null, yr = null;
+  ev.forEach(x => {
+    const y = new Date(x.t).getUTCFullYear(), col = pal[tracks.indexOf(String(x.r.Track||'').trim() || 'Events') % pal.length], key = yes(x.r['Key event']), disp = !o.client && yes(x.r.Disputed);
+    if (prev !== null) { const gap = x.t - prev, h = Math.max(6, Math.min(70, Math.log10(1 + gap/864e5) * 22));
+      out += `<div class="tlgap" style="height:${h}px">${gap > 60*864e5 ? `<span>${tlSpan(prev, x.t)} later</span>` : ''}</div>`; }
+    if (y !== yr) { out += `<div class="tlyear">${y}</div>`; yr = y; }
+    out += `<div class="tlv ${key?'key':''} ${disp?'disp':''}" onclick="tlOpen('${x.r._k}',${o.client?1:0})"><i style="background:${col}"></i><div><div class="tld">${esc(tlLabel(x.r.Date))}${x.e?' – '+esc(tlLabel(x.r['End date']))+` <span class="muted">(${tlSpan(x.t,x.e)})</span>`:''}</div><div class="tle">${esc(x.r.Event)}</div>${x.r.Track&&tracks.length>1?`<div class="muted small" style="color:${col}">${esc(x.r.Track)}</div>`:''}</div></div>`;
+    prev = x.e || x.t;
+  });
+  return `<div class="tlvert">${out}</div>`;
+}
+
+function tlOpen(key, client){
+  const r = rows('Chronology').find(x => x._k === key); if (!r) return;
+  openModal(`<div class="muted">${esc(tlLabel(r.Date))}${r['End date']?' – '+esc(tlLabel(r['End date'])):''}${r.Track?' · '+esc(r.Track):''}</div>
+    <h2 style="margin-top:4px">${esc(r.Event)}</h2>
+    ${!client && r.Significance ? `<p>${esc(r.Significance)}</p>` : ''}
+    ${!client && yes(r.Disputed) ? '<p><span class="chip bad">disputed</span></p>' : ''}
+    ${!client && r['Source / pinpoint'] ? `<p class="muted small">${esc(r['Source / pinpoint'])}</p>` : ''}
+    <p>${chipsX(r.Exhibit)}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${client ? '' : `<button class="btn" onclick="closeModal();openEdit('Chronology','${r._k}')">Edit</button>`}<button class="btn pri" onclick="closeModal();tlPresent('${r._k}',${client?1:0})">▶ Present from here</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+}
+
+function tlWire(root, client){ (root || document).querySelectorAll('.tlev').forEach(g => g.addEventListener('click', () => tlOpen(g.dataset.k, client))); }
+
 VIEWS.chronology = (sel, side) => {
+  const mode = side ? 'list' : (S.filters.tlm || (innerWidth >= 760 ? 'timeline' : 'list'));
+  const opt = { q: S.filters.ch, disp: S.filters.disp, key: S.filters.tlkey };
+  const seg = side ? '' : `<div class="seg noprint">${[['list','List'],['timeline','Timeline']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="S.filters.tlm='${k}';render()">${l}</button>`).join('')}</div>`;
+  const head = side ? '' : `<div class="row" style="flex-wrap:wrap;gap:6px"><h1 class="grow">Chronology</h1>${seg}<button class="btn sm noprint" onclick="tlPresent()">▶ Present</button><button class="btn sm noprint" onclick="tlImage()">Image</button>${pdfBtn('Chronology')}${addBtn('Chronology',{ID:nextId('Chronology','C')},'Event')}</div>`;
+  const tools = `<div class="tools">${fInput('ch','Filter events')}<label class="small"><input type="checkbox" ${S.filters.disp?'checked':''} onchange="S.filters.disp=this.checked;render()"> Disputed only</label><label class="small"><input type="checkbox" ${S.filters.tlkey?'checked':''} onchange="S.filters.tlkey=this.checked;render()"> Key events only</label></div>`;
+  if (mode === 'timeline') {
+    const ev = tlEvents(opt), undated = rows('Chronology').filter(r => !tlDate(r.Date)).length;
+    setTimeout(() => tlWire(document.getElementById('main')), 0);
+    return head + tools + (ev.length ? (innerWidth >= 760
+      ? `<div class="tlwrap card">${tlSvg(ev, { width: Math.max(700, (document.getElementById('main')||{clientWidth:900}).clientWidth - 60) })}</div><p class="muted small">Tap an event for details. Gold rings mark key events${ev.some(x=>yes(x.r.Disputed))?', dashed red rings mark disputed ones':''}; bars show periods (fill in “End date”); “Track” puts events in their own rows. Long quiet stretches are shortened and marked “… later.”${undated?` ${undated} undated event${undated>1?'s are':' is'} not shown.`:''}</p>`
+      : tlVertical(ev)) : empty('No dated events match. Add events with a date, or clear the filters.'));
+  }
   let all = rows('Chronology').slice().sort((a,b)=>String(a.Date||'9999').localeCompare(String(b.Date||'9999')));
   if (S.filters.disp) all = all.filter(r=>yes(r.Disputed));
+  if (S.filters.tlkey && !side) all = all.filter(r=>yes(r['Key event']));
   all = filt(all, S.filters.ch);
-  return `${side?'':`<div class="row"><h1 class="grow">Chronology</h1>${pdfBtn('Chronology')}${addBtn('Chronology',{ID:nextId('Chronology','C')},'Event')}</div>`}
-  <div class="tools">${fInput('ch','Filter events')}<label class="small"><input type="checkbox" ${S.filters.disp?'checked':''} onchange="S.filters.disp=this.checked;render()"> Disputed only</label></div>` +
-  (all.map(r=>`<div class="card row tap" onclick="openEdit('Chronology','${r._k}')"><span class="date">${esc(r.Date)}</span><div class="grow"><div class="q">${esc(r.Event)}${yes(r.Disputed)?' <span class="chip bad">disputed</span>':''}</div>${r.Significance&&!side?`<div class="ans">${esc(r.Significance)}</div>`:''}<div class="muted small">${esc(r['Source / pinpoint'])} ${chipsX(r.Exhibit)}</div></div></div>`).join('') || empty('No events yet.'));
+  return head + tools +
+  (all.map(r=>`<div class="card row tap" onclick="openEdit('Chronology','${r._k}')"><span class="date">${esc(r.Date)}${r['End date']?`<br><span class="muted small">to ${esc(r['End date'])}</span>`:''}</span><div class="grow"><div class="q">${yes(r['Key event'])?'★ ':''}${esc(r.Event)}${yes(r.Disputed)?' <span class="chip bad">disputed</span>':''}${r.Track?` <span class="chip">${esc(r.Track)}</span>`:''}</div>${r.Significance&&!side?`<div class="ans">${esc(r.Significance)}</div>`:''}<div class="muted small">${esc(r['Source / pinpoint'])} ${chipsX(r.Exhibit)}</div></div></div>`).join('') || empty('No events yet.'));
 };
+
+/* ---------- evidence kept on an external drive (body-worn camera video and other large files) ----------
+   These exhibits never go to Google Drive. The notebook opens them from the drive itself (or from a copy kept
+   on this device for court). Nothing here uploads a file anywhere. */
+function isExt(x){ return !!x && /external/i.test(String(x.Storage||'')) && !!String(x['External path']||'').trim(); }
+function hasFile(x){ return !!x && (!!x.Link || isExt(x)); }
+const LOCAL = { files: {}, dir: null };
+const LDB = {
+  open(){ return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('tnlocal', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k){ const db = await this.open(); return new Promise(res => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); },
+  async set(k, v){ const db = await this.open(); return new Promise(res => { const t = db.transaction('kv','readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); },
+};
+function localSlug(s){ return 'local-' + String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 120); }
+function localKey(x, name){ return localSlug((S.c ? S.c.id.slice(0, 8) : '') + '-' + x['No.'] + '-' + name); }
+function baseName(p){ return String(p||'').replace(/[\\/]+$/, '').split(/[\\/]/).pop(); }
+function looksLikeFolder(p){ return /[\\/]$/.test(String(p)) || !/\.[a-z0-9]{2,5}$/i.test(baseName(p)); }
+
+async function localDir(ask){
+  if (!window.showDirectoryPicker) return null;
+  if (!LOCAL.dir) { try { LOCAL.dir = await LDB.get('evdir'); } catch(e) {} }
+  if (LOCAL.dir) {
+    try { let p = await LOCAL.dir.queryPermission({ mode: 'read' }); if (p !== 'granted' && ask) p = await LOCAL.dir.requestPermission({ mode: 'read' }); if (p === 'granted') return LOCAL.dir; } catch(e) {}
+    if (!ask) return null;
+  }
+  if (!ask) return null;
+  const h = await window.showDirectoryPicker({ id: 'jkw-evidence', mode: 'read' });
+  LOCAL.dir = h; try { await LDB.set('evdir', h); } catch(e) {}
+  return h;
+}
+/** Find a file on the connected drive by its path (relative to the folder you connected), or by name anywhere under the exhibit's folder. */
+async function localFind(dir, path, name){
+  const parts = String(path||'').split(/[\\/]+/).filter(Boolean);
+  // the connected folder may be the drive itself or a folder inside it: try the path from each starting point
+  for (let start = 0; start < parts.length; start++) {
+    try {
+      let h = dir; const segs = parts.slice(start);
+      const isDir = looksLikeFolder(path) || !!name;
+      for (let i = 0; i < segs.length - (isDir ? 0 : 1); i++) h = await h.getDirectoryHandle(segs[i]);
+      if (!isDir) return await (await h.getFileHandle(segs[segs.length-1])).getFile();
+      if (name) { try { return await (await h.getFileHandle(name)).getFile(); } catch(e) {}
+        for await (const [n, e] of h.entries()) if (e.kind === 'file' && n.toLowerCase().includes(String(name).toLowerCase())) return await e.getFile(); }
+      return { folder: h };
+    } catch(e) {}
+  }
+  return null;
+}
+
+async function loadLocal(x, clipName){
+  const no = x['No.'], path = String(x['External path']).trim(), want = clipName || (looksLikeFolder(path) ? null : baseName(path));
+  document.getElementById('vdrive').style.display = 'none';
+  // 1. a copy kept on this device
+  if (want) { const c = await localCached(x, want); if (c) return showLocal(c, x, true); }
+  // 2. chosen earlier in this session
+  if (want && LOCAL.files[no + '/' + want]) return showLocal(LOCAL.files[no + '/' + want], x);
+  // 3. the connected drive (Chrome or Edge on a computer)
+  const dir = await localDir(false);
+  if (dir) { const f = await localFind(dir, path, want); if (f && !f.folder) { LOCAL.files[no + '/' + (want || f.name)] = f; return showLocal(f, x); }
+    if (f && f.folder) return localFolderList(f.folder, x); }
+  localAsk(x, want);
+}
+function localAsk(x, want){
+  const path = String(x['External path']);
+  vmsg(`<div style="max-width:520px;margin:0 auto;text-align:left">
+    <div style="font-size:28px">💽</div><b>Exhibit ${esc(x['No.'])} is on the external drive.</b>
+    <div class="small" style="margin:6px 0 12px">${esc(path)}${want && want !== baseName(path) ? '<br>File: ' + esc(want) : ''}<br>It is not in Google Drive and is never uploaded.</div>
+    ${window.showDirectoryPicker && window.top === window ? `<button class="btn pri" style="margin:4px 0;color:#fff" onclick="localConnect('${esc(x['No.'])}')">Connect the evidence drive</button><div class="small" style="margin-bottom:10px">Pick the drive (or its case folder) once; this computer remembers it.</div>` : ''}
+    <label class="btn" style="display:inline-block;margin:4px 0">Choose the file<input type="file" style="display:none" accept="video/*,audio/*,application/pdf,image/*,.mov,.mp4,.m4v,.avi,.wmv,.mkv" onchange="localPicked('${esc(x['No.'])}', this.files[0], ${want ? `'${esc(want).replace(/'/g, "\\'")}'` : 'null'})"></label>
+    <div class="small" style="margin-top:6px">On the iPad, plug in the drive, tap Choose the file, then Browse › the drive in the Files app.</div></div>`);
+}
+async function localConnect(no){
+  const x = rows('Exhibits').find(r => r['No.'] === no); if (!x) return;
+  try { await localDir(true); loadLocal(x, V.clipFile || null); } catch(e) { if (e && e.name !== 'AbortError') toast('Could not connect the drive: ' + (e.message || e)); }
+}
+function localPicked(no, file, want){
+  if (!file) return; const x = rows('Exhibits').find(r => r['No.'] === no); if (!x) return;
+  if (want && file.name !== want && !file.name.toLowerCase().includes(String(want).toLowerCase())) toast('Note: you chose ' + file.name + '; the notebook expected ' + want, 4000);
+  LOCAL.files[no + '/' + (want || file.name)] = file; showLocal(file, x);
+}
+async function localFolderList(dirHandle, x){
+  const list = []; for await (const [n, e] of dirHandle.entries()) if (e.kind === 'file' && !n.startsWith('.')) list.push(n);
+  list.sort();
+  document.getElementById('vbody').innerHTML = `<div class="flist card"><div class="muted small" style="margin-bottom:6px">💽 On the external drive: ${esc(x['External path'])}</div>${list.map(n=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer" onclick="loadLocal(rows('Exhibits').find(r=>r['No.']==='${esc(x['No.'])}'), '${esc(n).replace(/'/g,"\\'")}')"><span>${/\.(mov|mp4|m4v|avi|wmv|mkv)$/i.test(n)?'🎬':/\.(mp3|m4a|wav)$/i.test(n)?'🎧':'📄'}</span><div class="grow">${esc(n)}</div><span>›</span></div>`).join('') || '<div class="muted">The folder is empty.</div>'}</div>`;
+}
+function localType(f){ const t = f.type || ''; if (t) return t; const n = String(f.name||'').toLowerCase();
+  return /\.(mov)$/.test(n) ? 'video/quicktime' : /\.(mp4|m4v)$/.test(n) ? 'video/mp4' : /\.pdf$/.test(n) ? 'application/pdf' : /\.(jpe?g)$/.test(n) ? 'image/jpeg' : /\.png$/.test(n) ? 'image/png' : /\.(mp3)$/.test(n) ? 'audio/mpeg' : /\.(m4a)$/.test(n) ? 'audio/mp4' : /\.wav$/.test(n) ? 'audio/wav' : 'application/octet-stream'; }
+async function showLocal(file, x, fromDevice){
+  const no = x['No.'], t = localType(file), size = file.size ? (file.size/1048576).toFixed(0) + ' MB' : '';
+  const where = fromDevice ? 'copy kept on this device' : 'from the external drive';
+  const keep = !fromDevice && typeof caches !== 'undefined' ? ` · <a href="#" onclick="event.preventDefault();localKeep('${esc(no)}','${esc(file.name).replace(/'/g,"\\'")}')">Keep a copy on this device for court</a>` : '';
+  if (/^(video|audio)\//.test(t)) {
+    const tag = /^audio/.test(t) ? 'audio' : 'video', at = V.clipAt || 0; V.clipAt = null;
+    const src = fromDevice && navigator.serviceWorker && navigator.serviceWorker.controller ? 'media/' + localKey(x, file.name) : URL.createObjectURL(file);
+    document.getElementById('vbody').innerHTML = `<${tag} id="vmedia" controls playsinline preload="metadata" src="${src}" style="width:100%;max-height:calc(100% - 60px);background:#000"></${tag}><div class="msg small" style="padding:8px 10px">💽 ${esc(file.name)} · ${size} · ${where}${keep}</div>`;
+    const v = document.getElementById('vmedia'); if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; v.play().catch(()=>{}); }, { once: true });
+    v.addEventListener('error', () => { const m = document.querySelector('#vbody .msg'); if (m) m.innerHTML = esc(file.name) + ' will not play in this browser (common for some body-camera formats). Open it in the camera vendor’s player, or convert it to MP4 on your computer.'; }, { once: true });
+    V.cur = { name: file.name, mimeType: t, local: true };
+    return;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  V.cur = { name: file.name, mimeType: t, bytes, data: true, local: true };
+  if (/pdf/.test(t)) return renderPdf(V.cur, no, `<div class="small" style="padding:6px 10px;color:#ddd">💽 ${esc(file.name)} · ${where}${keep}</div>`);
+  if (/^image\//.test(t)) { document.getElementById('vbody').innerHTML = `<img class="full" src="${URL.createObjectURL(file)}" alt="${esc(file.name)}"><div class="msg small" style="padding:8px 10px">💽 ${esc(file.name)} · ${where}${keep}</div>`; return; }
+  vmsg(`💽 ${esc(file.name)} (${size}) cannot be shown inside the notebook. Open it from the drive.`);
+}
+async function localCached(x, name){
+  try { const c = await caches.open('tn-media-v1'); const r = await c.match(new URL('media/' + localKey(x, name), location.href).href); if (!r) return null;
+    const b = await r.blob(); return new File([b], name, { type: r.headers.get('Content-Type') || b.type }); } catch(e) { return null; }
+}
+async function localKeep(no, name){
+  const x = rows('Exhibits').find(r => r['No.'] === no), f = LOCAL.files[no + '/' + name] || Object.values(LOCAL.files).find(f => f.name === name); if (!x || !f) return;
+  try {
+    if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); if (e.quota && e.usage + f.size > e.quota * 0.9) return toast('Not enough room on this device for ' + (f.size/1073741824).toFixed(1) + ' GB. Bring the drive instead.', 5000); }
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    toast('Copying ' + name + ' onto this device…', 60000);
+    const c = await caches.open('tn-media-v1');
+    await c.put(new URL('media/' + localKey(x, name), location.href).href, new Response(f, { headers: { 'Content-Type': localType(f), 'Content-Length': String(f.size), 'X-Local': '1' } }));
+    toast('Kept on this device. It stays off Google Drive; remove it from the menu when the case ends.', 5000);
+  } catch(e) { toast('Could not keep a copy: ' + (e.message || e), 5000); }
+}
+
+/* full-screen presentation: one event at a time over a running timeline, for a judge, jury, mediator or client */
+const TP = { ev: [], i: 0, client: false };
+function tlPresent(startKey, client){
+  TP.client = !!client;
+  TP.ev = tlEvents(client ? { client: true, key: S.filters.ckey } : { q: S.filters.ch, disp: S.filters.disp, key: S.filters.tlkey });
+  if (!TP.ev.length) return toast(client ? 'Mark events “Show client” first' : 'No dated events to present');
+  TP.i = Math.max(0, TP.ev.findIndex(x => x.r._k === startKey));
+  let el = document.getElementById('tlp'); if (!el) { el = document.createElement('div'); el.id = 'tlp'; document.body.appendChild(el);
+    let sx = null; el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive:true});
+    el.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) tlStep(dx < 0 ? 1 : -1); sx = null; }); }
+  el.classList.add('on'); try { el.requestFullscreen && el.requestFullscreen().catch(()=>{}); } catch(e) {}
+  tlDraw();
+}
+function tlStep(d){ TP.i = Math.min(TP.ev.length - 1, Math.max(0, TP.i + d)); tlDraw(); }
+function tlExit(){ const el = document.getElementById('tlp'); if (el) el.classList.remove('on'); try { document.fullscreenElement && document.exitFullscreen(); } catch(e) {} }
+function tlDraw(){
+  const el = document.getElementById('tlp'), x = TP.ev[TP.i], r = x.r, w = innerWidth;
+  const mini = tlSvg(TP.ev, { width: Math.max(w - 40, 600), theme: 'dark', client: TP.client, hi: r._k });
+  el.innerHTML = `<div class="tlp-top"><span>${esc(TP.client ? (caseField('Matter')||S.c.name) : S.c.name)}</span><span>${TP.i+1} of ${TP.ev.length}</span><button onclick="tlExit()">✕ Close</button></div>
+    <div class="tlp-main"><div class="tlp-date">${esc(tlLabel(r.Date))}${x.e?' – '+esc(tlLabel(r['End date'])):''}</div>
+    ${r.Track?`<div class="tlp-track">${esc(r.Track)}</div>`:''}<div class="tlp-ev">${esc(r.Event)}</div>
+    ${x.e?`<div class="tlp-track">${tlSpan(x.t,x.e)}</div>`:''}
+    ${TP.i>0&&x.t>TP.ev[TP.i-1].t?`<div class="tlp-gap">${tlSpan(TP.ev[TP.i-1].t, x.t)} after the event before</div>`:''}
+    <div class="tlp-ex">${splitRefs(r.Exhibit).map(no=>`<button onclick="tlExit();viewExhibit('${esc(no)}')">Show Exhibit ${esc(no)}</button>`).join('')}</div></div>
+    <div class="tlp-mini">${mini}</div>
+    <div class="tlp-nav"><button onclick="tlStep(-1)" ${TP.i?'':'disabled'}>‹ Previous</button><button onclick="tlStep(1)" ${TP.i<TP.ev.length-1?'':'disabled'}>Next ›</button></div>`;
+  el.querySelectorAll('.tlev').forEach(g => g.addEventListener('click', () => { TP.i = TP.ev.findIndex(e => e.r._k === g.dataset.k); tlDraw(); }));
+  const hl = el.querySelector('.tlp-mini'); const c = el.querySelector(`.tlev[data-k="${CSS.escape(r._k)}"] circle`); if (hl && c) { const cx = +c.getAttribute('cx'); hl.scrollLeft = Math.max(0, cx - hl.clientWidth / 2); }
+}
+document.addEventListener('keydown', e => { const el = document.getElementById('tlp'); if (!el || !el.classList.contains('on')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); tlStep(1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); tlStep(-1); }
+  else if (e.key === 'Escape') tlExit(); });
+
+/** The timeline as a picture (PNG) for a slide, a demonstrative board or a client letter. */
+async function tlImage(client){
+  const ev = tlEvents(client ? { client: true, key: S.filters.ckey } : { q: S.filters.ch, disp: S.filters.disp, key: S.filters.tlkey });
+  if (!ev.length) return toast('No dated events to draw');
+  const svg = tlSvg(ev, { width: 1600, theme: 'light', client: !!client, title: (caseField('Matter') || S.c.name) + ' — Timeline', sub: client ? 'Prepared by the Law Office of JKW for our client' : 'Prepared by the Law Office of JKW · ' + nowStamp().slice(0,10) });
+  try {
+    const blob = await svgToPng(svg, 2);
+    const name = (S.c.name + (client ? ' - Client timeline' : ' - Timeline')).replace(/[^\w .-]/g, '') + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch(e) {} return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    toast('Saved ' + name);
+  } catch(e) { toast('Could not make the image: ' + (e.message || e)); }
+}
+function svgToPng(svg, scale){
+  return new Promise((res, rej) => {
+    const w = +svg.match(/width="(\d+)"/)[1], h = +svg.match(/height="(\d+)"/)[1], img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = w * scale; c.height = h * scale; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(b) : rej(new Error('canvas')), 'image/png'); };
+    img.onerror = () => rej(new Error('drawing failed'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+}
+async function svgToDataUrl(svg, scale){ const b = await svgToPng(svg, scale); return await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); }); }
+
+/* ---------- client view: what is safe to show or send a client ---------- */
+function clientWitnesses(){
+  const client = String(caseField('Our client') || '').split(/[(,;\n]/)[0].toLowerCase();
+  const names = client.split(/[^a-z’'-]+/).filter(w => w.length > 2 && !/^(the|and|llc|inc|ltd|ms|mr|mrs|dr|esq)$/.test(w));
+  return rows('Witnesses').filter(w => w.Side === 'Ours' && (names.some(n => String(w.Name||'').toLowerCase().split(/[^a-z’'-]+/).includes(n)) || /^(plaintiff|defendant|petitioner|respondent|tenant|landlord|client|applicant|appellant|appellee)\b/i.test(String(w.Role||''))));
+}
+function clientParts(){
+  const t = today();
+  const dates = rows('Deadlines').filter(d => yes(d['Show client']) && !yes(d.Done) && String(d.Date||'') >= t).sort((a,b)=>String(a.Date).localeCompare(String(b.Date)));
+  const tasks = rows('Checklist').filter(c => /client/i.test(String(c.Owner||'')) && !yes(c.Done));
+  const wits = clientWitnesses(), wids = wits.map(w => w.ID);
+  const prep = rows('Outlines').filter(o => wids.includes(o.Witness) && (o.Part||'Direct') === 'Direct');
+  const chapters = [...new Set(prep.sort((a,b)=>(+a.Seq||0)-(+b.Seq||0)).map(o => o.Chapter).filter(Boolean))];
+  const exh = rows('Exhibits').filter(x => wids.includes(x['Sponsoring witness']) || prep.some(o => splitRefs(o.Exhibit).includes(x['No.'])));
+  return { dates, tasks, wits, chapters, exh, ev: tlEvents({ client: true, key: S.filters.ckey }) };
+}
+VIEWS.client = () => {
+  const p = clientParts(), next = caseField('Next event'), nd = caseField('Next event date');
+  setTimeout(() => tlWire(document.getElementById('main'), 1), 0);
+  const kv = [['Case', caseField('Caption') || caseField('Matter') || S.c.name], ['Case number', caseField('Case number')], ['Court', caseField('Court / forum')], ['Judge', caseField('Judge / ALJ / mediator')], ['Where', caseField('Courtroom / location')], ['Next', next ? next + (nd ? ', ' + tlLabel(nd) : '') : '']].filter(x => x[1]);
+  return `<div class="row" style="flex-wrap:wrap;gap:6px"><h1 class="grow">Client view</h1>
+    <button class="btn sm noprint" onclick="tlPresent(null,1)">▶ Present timeline</button><button class="btn sm noprint" onclick="tlImage(1)">Timeline image</button><button class="btn sm pri noprint" onclick="clientPdf()">Client copy PDF</button></div>
+    <div class="card noprint" style="border-color:var(--gold)"><b>What the client sees.</b> Only events marked “Show client” (Chronology), dates marked “Show client” (Deadlines), checklist items owned by “Client,” and the topics of the client’s own direct examination appear here. Strategy, theory, bad facts, law, cross outlines, expected answers, negotiation and voir dire never appear. Read it before you show or send it.</div>
+    <div class="card"><div class="kv">${kv.map(([k,v])=>`<div>${esc(k)}</div><div>${esc(v)}</div>`).join('')}</div></div>
+    <h2>Timeline</h2><div class="tools noprint"><label class="small"><input type="checkbox" ${S.filters.ckey?'checked':''} onchange="S.filters.ckey=this.checked;render()"> Key events only</label></div>
+    ${p.ev.length ? (innerWidth >= 760 ? `<div class="tlwrap card">${tlSvg(p.ev, { width: Math.max(700, (document.getElementById('main')||{clientWidth:900}).clientWidth - 60), client: true })}</div>` : tlVertical(p.ev, { client: true })) : empty('No events are marked “Show client” yet. Tick “Show client” on the Chronology events the client should see.')}
+    <h2>Coming up</h2>${p.dates.length ? p.dates.map(d=>`<div class="card row"><span class="date">${esc(tlLabel(d.Date))}</span><div class="grow">${esc(d.Event)}</div></div>`).join('') : empty('No upcoming dates are marked “Show client.”')}
+    <h2>What we need from you</h2>${p.tasks.length ? p.tasks.map(c=>`<div class="card row"><span class="date">${esc(c.Due?tlLabel(c.Due):'')}</span><div class="grow">${esc(c.Item)}</div></div>`).join('') : empty('Nothing right now. Set a Checklist item’s Owner to “Client” to list it here.')}
+    ${p.chapters.length ? `<h2>Preparing for your testimony</h2><div class="card"><p class="muted small" style="margin-top:0">We will go over these topics with you before you testify. Tell the truth, answer only the question asked, and say so if you do not know or do not remember.</p><ol>${p.chapters.map(c=>`<li>${esc(c)}</li>`).join('')}</ol></div>` : ''}
+    ${p.exh.length ? `<h2>Documents you may be asked about</h2>${p.exh.map(x=>`<div class="card row"><span class="date">Ex. ${esc(x['No.'])}</span><div class="grow">${esc(x.Description)}${x.Date?` <span class="muted small">(${esc(tlLabel(x.Date))})</span>`:''}</div></div>`).join('')}` : ''}`;
+};
+async function clientPdf(){
+  const p = clientParts();
+  toast('Making the client copy…', 8000);
+  let img = '';
+  if (p.ev.length) { try { img = `<img src="${await svgToDataUrl(tlSvg(p.ev, { width: 1500, theme: 'light', client: true }), 1.5)}" style="width:100%">`; } catch(e) {} }
+  const vert = p.ev.map(x => `<tr><td style="width:30%">${esc(tlLabel(x.r.Date))}${x.e?' – '+esc(tlLabel(x.r['End date'])):''}</td><td>${esc(x.r.Event)}</td></tr>`).join('');
+  const kv = [['Case', caseField('Caption') || caseField('Matter') || S.c.name], ['Case number', caseField('Case number')], ['Court', caseField('Court / forum')], ['Judge', caseField('Judge / ALJ / mediator')], ['Where', caseField('Courtroom / location')], ['Next', caseField('Next event') ? caseField('Next event') + (caseField('Next event date') ? ', ' + tlLabel(caseField('Next event date')) : '') : '']].filter(x => x[1]);
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35;margin:0.7in}h1{font-size:16pt;margin:0}h2{font-size:13pt;margin:16pt 0 4pt;border-bottom:1px solid #999}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ccc;padding:3pt 4pt;vertical-align:top}.m{color:#444;font-size:10.5pt}</style></head><body>
+    <div class="m">Law Office of JKW · Confidential attorney-client communication · Prepared ${esc(tlLabel(today()))}</div>
+    <h1>${esc(caseField('Matter') || S.c.name)}: your case at a glance</h1>
+    <table>${kv.map(([k,v])=>`<tr><td style="width:25%"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>
+    ${p.ev.length ? `<h2>Timeline of events</h2>${img}<table>${vert}</table>` : ''}
+    ${p.dates.length ? `<h2>Coming up</h2><table>${p.dates.map(d=>`<tr><td style="width:30%">${esc(tlLabel(d.Date))}</td><td>${esc(d.Event)}</td></tr>`).join('')}</table>` : ''}
+    ${p.tasks.length ? `<h2>What we need from you</h2><table>${p.tasks.map(c=>`<tr><td style="width:30%">${esc(c.Due?tlLabel(c.Due):'')}</td><td>${esc(c.Item)}</td></tr>`).join('')}</table>` : ''}
+    ${p.chapters.length ? `<h2>Preparing for your testimony</h2><p>We will go over these topics with you before you testify. Tell the truth, answer only the question asked, and say so if you do not know or do not remember.</p><ol>${p.chapters.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>` : ''}
+    ${p.exh.length ? `<h2>Documents you may be asked about</h2><table>${p.exh.map(x=>`<tr><td style="width:15%">Ex. ${esc(x['No.'])}</td><td>${esc(x.Description)}</td></tr>`).join('')}</table>` : ''}
+    <p class="m" style="margin-top:20pt">Please do not forward or share this document. Sharing it with anyone outside our office can waive the protection that keeps our communications private. Call us with any questions.</p></body></html>`;
+  try { const r = await call('makePdf', S.c.id, S.c.name + ' - Client copy', html); openModal(`<h2 style="margin-top:0">Client copy saved</h2><p>${esc(r.name)} is in “Trial Notebook PDFs” in the case folder. Read it, then send it through Clio or email.</p><a class="btn pri" href="${esc(r.url)}" target="_blank">Open PDF</a> <button class="btn" onclick="closeModal()">Close</button>`); }
+  catch(e){ toast('Could not save the client copy: ' + (e.message || e)); }
+}
+
 
 VIEWS.witnesses = (sel) => {
   if (sel) return witnessPage(sel);
@@ -832,22 +1212,22 @@ function witnessPage(id){
 }
 
 function exhibitCard(x, compact){
-  return `<div class="card"><div class="row"><b style="min-width:40px">${esc(x['No.'])}</b><div class="grow"><div class="q">${esc(x.Description)}</div><div class="muted small">${esc(x.Date)}${x['Bates / file']?' · '+esc(x['Bates / file']):''} ${chipsW(x['Sponsoring witness'])}</div></div><span class="${statCls(x.Status)}">${esc(x.Status||'—')}</span></div>
+  return `<div class="card"><div class="row"><b style="min-width:40px">${esc(x['No.'])}</b><div class="grow"><div class="q">${esc(x.Description)}</div><div class="muted small">${esc(x.Date)}${x['Bates / file']?' · '+esc(x['Bates / file']):''}${isExt(x)?` · <span title="Kept on the external drive; not in Google Drive">💽 ${esc(x['External path'])}</span>`:''} ${chipsW(x['Sponsoring witness'])}</div></div><span class="${statCls(x.Status)}">${esc(x.Status||'—')}</span></div>
   ${!compact&&x.Foundation?`<div class="ans"><b>Foundation:</b> ${esc(x.Foundation)}</div>`:''}
   ${!compact&&x['Expected objection']?`<div class="ans"><b>Objection:</b> ${esc(x['Expected objection'])}${x['Our response']?' → '+esc(x['Our response']):''}</div>`:''}
   ${!compact&&x['Ruling / notes']?`<div class="ans"><b>Notes:</b> ${esc(x['Ruling / notes'])}</div>`:''}
   ${clipsFor(x)}
-  <div class="row noprint" style="margin-top:6px">${['Offered','Admitted','Excluded'].map(s=>`<button class="btn sm" onclick="setField('Exhibits','${x._k}','Status','${s}')">${s}</button>`).join('')}${x.Link?`<button class="btn sm pri" onclick="event.stopPropagation();viewExhibit('${esc(x['No.'])}')">View</button>`:''}${editBtn('Exhibits',x._k)}${compact?'':addBtn('Clips',{ID:nextId('Clips','CL'),Exhibit:x['No.']},'Clip')}</div></div>`;
+  <div class="row noprint" style="margin-top:6px">${['Offered','Admitted','Excluded'].map(s=>`<button class="btn sm" onclick="setField('Exhibits','${x._k}','Status','${s}')">${s}</button>`).join('')}${hasFile(x)?`<button class="btn sm pri" onclick="event.stopPropagation();viewExhibit('${esc(x['No.'])}')">View</button>`:''}${editBtn('Exhibits',x._k)}${compact?'':addBtn('Clips',{ID:nextId('Clips','CL'),Exhibit:x['No.']},'Clip')}</div></div>`;
 }
 /* ---------- exhibit viewer ---------- */
 const V = { no:null, files:{}, scale:1, doc:null, renders:0 };
 function wide(){ return innerWidth >= 1000; }
 function driveId(url){ const m = String(url||'').match(/\/d\/([-\w]{20,})|[?&]id=([-\w]{20,})|\/folders\/([-\w]{20,})/); return m ? { id: m[1]||m[2]||m[3], folder: !!m[3] } : null; }
-function exList(){ return rows('Exhibits').filter(r=>r.Link); }
+function exList(){ return rows('Exhibits').filter(r=>hasFile(r)); }
 function viewExhibit(no, page){
   const x = rows('Exhibits').find(r=>r['No.']===no); if (!x) return toast('Exhibit '+no+' is not on the list');
-  if (!x.Link) return showExhibit(no);
-  closeModal();
+  if (!hasFile(x)) return showExhibit(no);
+  closeModal(); V.clipFile = null;
   const same = V.no === no;
   V.goPage = page || null;
   if (same && page && V.doc) { viewerHeader(); showViewer(); goPdfPage(page); return; }
@@ -860,7 +1240,7 @@ function viewerHeader(){
   const x = rows('Exhibits').find(r=>r['No.']===V.no); if (!x) return;
   document.getElementById('vtitle').innerHTML = `<b>Ex. ${esc(x['No.'])}</b> · ${esc(x.Description)}`;
   document.getElementById('vstat').innerHTML = `<span class="${statCls(x.Status)}">${esc(x.Status||'—')}</span>` + ['Offered','Admitted','Excluded'].map(s=>`<button class="btn sm" onclick="setField('Exhibits','${x._k}','Status','${s}');viewerHeader()">${s}</button>`).join('') + `<button class="btn sm" onclick="showExhibit('${esc(x['No.'])}')" title="Foundation, objection and notes">ⓘ Details</button>`;
-  document.getElementById('vdrive').href = x.Link;
+  document.getElementById('vdrive').href = x.Link || '#'; document.getElementById('vdrive').style.display = isExt(x) ? 'none' : '';
   document.getElementById('vpill').textContent = '📎 Ex. ' + x['No.'] + ' ›';
   document.getElementById('exBtn').style.display = '';
 }
@@ -871,6 +1251,7 @@ function sizeViewer(){ const h = document.getElementById('hdr'); document.docume
 function stepExhibit(d){ const l = exList(), i = l.findIndex(r=>r['No.']===V.no); if (!l.length) return; const n = l[(i + d + l.length) % l.length]; viewExhibit(n['No.']); }
 function vmsg(html){ document.getElementById('vbody').innerHTML = `<div class="msg">${html}</div>`; const vp = document.getElementById('vpage'); if (vp) vp.style.display = 'none'; }
 async function loadExhibit(x){
+  if (isExt(x)) { V.doc = null; V.scale = 1; return loadLocal(x, V.clipFile || null); }
   const ref = driveId(x.Link), body = document.getElementById('vbody'); V.doc = null; V.scale = 1; body.scrollTop = 0;
   if (!ref) { vmsg(`This link is not a Drive file.<br><br><a class="btn" href="${esc(x.Link)}" target="_blank">Open the link</a>`); return; }
   if (ref.folder) return loadFolder(ref.id, x);
@@ -967,7 +1348,7 @@ function gapData(){
   g.noX = el.filter(r=>live(r) && !splitRefs(r.Exhibits).length);
   g.risk = el.filter(r=>r.Status==='At risk');
   g.noSp = ex.filter(r=>!r['Sponsoring witness'] && !/Withdrawn|Stipulated|Admitted/.test(r.Status||''));
-  g.noLink = ex.filter(r=>!r.Link);
+  g.noLink = ex.filter(r=>!hasFile(r));
   g.untied = ex.filter(x=>!splitRefs(x.Elements).length && !el.some(e=>splitRefs(e.Exhibits).includes(x['No.'])) && !/Withdrawn/.test(x.Status||''));
   g.noOut = wi.filter(w=>w.Side!=='Neutral' && !/records custodian/i.test(w.Name||'') && !ou.some(o=>o.Witness===w.ID));
   g.promises = rows('Speeches').filter(r=>yes(r.Promise) && r.Proved!=='Yes');
@@ -1053,7 +1434,7 @@ async function goWeek(){
 function pageFrom(pin){ const s = String(pin||''); let m = s.match(/(\d+)\s*:\s*\d+/); if (m) return +m[1]; m = s.match(/\bpp?\.\s*(\d+)/i); if (m) return +m[1]; m = s.match(/\bat\s+(\d+)\b/); return m ? +m[1] : null; }
 function pageMap(no){ return LS.get('pg.'+(S.c?S.c.id:'')+'.'+no) || { per:1, off:0 }; }
 function pdfPageFor(no, tp){ const m = pageMap(no); return Math.max(1, Math.ceil(tp / (m.per||1)) + (m.off||0)); }
-function jumpBtn(exNo, pin){ const tp = pageFrom(pin), no = splitRefs(exNo)[0]; if (!tp || !no) return ''; const x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !x.Link) return ''; return `<button class="chip acc noprint" onclick="event.stopPropagation();jumpTo('${esc(no)}',${tp})" title="Open ${esc(no)} at this page">↪ p. ${tp}</button>`; }
+function jumpBtn(exNo, pin){ const tp = pageFrom(pin), no = splitRefs(exNo)[0]; if (!tp || !no) return ''; const x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !hasFile(x)) return ''; return `<button class="chip acc noprint" onclick="event.stopPropagation();jumpTo('${esc(no)}',${tp})" title="Open ${esc(no)} at this page">↪ p. ${tp}</button>`; }
 function jumpTo(no, tp){ const pg = pdfPageFor(no, tp); const m = pageMap(no); if (m.per !== 1 || m.off) toast('Transcript p. ' + tp + ' is PDF p. ' + pg); viewExhibit(no, pg); }
 function goPdfPage(n){ if (!V.doc || !n) return; n = Math.max(1, Math.min(V.doc.numPages, n)); const c = document.querySelector('#vbody canvas[data-n="'+n+'"]'); if (c) document.getElementById('vbody').scrollTop = c.offsetTop - 8; document.getElementById('vpgno').value = n; }
 function setPageMap(no){
@@ -1066,6 +1447,7 @@ function setPageMap(no){
 /* ---------- open the exhibit in another app ---------- */
 async function shareExhibit(){
   const f = V.cur; if (!f) return toast('Open a PDF or image first');
+  if (f.local && !f.bytes) return toast('This video is on the external drive. Open it from the drive in the app you want.', 4000);
   if (!f.data) { window.open(f.url || '#', '_blank'); return; }
   if (!f.bytes) { const bin = atob(f.data); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); f.bytes = u; }
   let name = f.name || 'Exhibit'; if (/pdf/.test(f.mimeType) && !/\.pdf$/i.test(name)) name += '.pdf';
@@ -1084,7 +1466,8 @@ function clipsFor(x){
 }
 async function playClip(key){
   const c = rows('Clips').find(r=>r._k===key); if (!c) return;
-  const no = splitRefs(c.Exhibit)[0], x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !x.Link) return toast('Link the exhibit to its file first');
+  const no = splitRefs(c.Exhibit)[0], x = rows('Exhibits').find(r=>r['No.']===no); if (!x || !hasFile(x)) return toast('Link the exhibit to its file first');
+  if (isExt(x)) { closeModal(); const same = V.no === no; V.no = no; V.clipAt = secs(c.Start); V.clipFile = c.File || null; document.body.classList.add('has-ex'); viewerHeader(); showViewer(); loadLocal(x, c.File || null); toast('Playing from ' + (c.Start||'0:00') + (c.End ? ' to ' + c.End : ''), 4000); return; }
   const ref = driveId(x.Link); if (!ref) return window.open(x.Link, '_blank');
   closeModal(); V.no = no; document.body.classList.add('has-ex'); viewerHeader(); showViewer();
   let id = ref.id;
@@ -1406,6 +1789,7 @@ function openMenu(){
    <button class="btn" style="width:100%;margin:4px 0" onclick="window.open('${esc(S.c.url)}','_blank')">▦ Open the Google Sheet</button>
    <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();go('search', prompt('Search this case')||'')">🔍 Search</button>
    <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();go('gaps')">◎ Proof gaps</button>
+   <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();go('client')">👪 Client view</button>
    <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();openModules()">☰ All modules</button>`:''}
    <button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();goWeek()">📅 This week, all cases</button>
    ${S.c&&V.no?`<button class="btn" style="width:100%;margin:4px 0" onclick="closeModal();setPageMap('${esc(V.no)}')">⇅ Transcript page setup for Ex. ${esc(V.no)}</button>`:''}
