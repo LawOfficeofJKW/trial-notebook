@@ -1,7 +1,7 @@
 /* JKW Trial Notebook – service worker: keeps the app itself on the device, and serves
    exhibits (PDFs, images, video) from the device copy when there is one, or streams
    them from Google Drive with the signed-in user's token. */
-const VERSION = '81a7272bac';
+const VERSION = '77c03ade4f';
 const SHELL = 'tn-shell-' + VERSION;
 const MEDIA = 'tn-media-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './pdf.min.js', './pdf.worker.min.js'];
@@ -79,11 +79,13 @@ self.addEventListener('fetch', e => {
   const m = u.pathname.match(/\/media\/([-\w]+)$/);
   if (m) { e.respondWith(media(e.request, m[1])); return; }
   // The page itself: newest from the network, the saved copy when offline or slow.
+  const isApp = /\/(index\.html)?$/.test(u.pathname);
+  if (e.request.mode === 'navigate' && !isApp) return;   // other pages (robots.txt and the like) go straight to the network
   if (e.request.mode === 'navigate') {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
       try {
-        const net = fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok) c.put('./index.html', r.clone()); return r; });
+        const net = fetch(e.request, { cache: 'no-store' }).then(r => { if (r.ok && /text\/html/.test(r.headers.get('Content-Type') || '')) c.put('./index.html', r.clone()); return r; });
         const slow = new Promise(res => setTimeout(() => res(null), 4000));
         return (await Promise.race([net, slow])) || (await c.match('./index.html')) || (await net);
       } catch (err) { return (await c.match('./index.html')) || Response.error(); }
