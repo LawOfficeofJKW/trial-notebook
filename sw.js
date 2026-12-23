@@ -1,7 +1,7 @@
 /* JKW Trial Notebook – service worker: keeps the app itself on the device, and serves
    exhibits (PDFs, images, video) from the device copy when there is one, or streams
    them from Google Drive with the signed-in user's token. */
-const VERSION = '77c03ade4f';
+const VERSION = 'b07dfd91b3';
 const SHELL = 'tn-shell-' + VERSION;
 const MEDIA = 'tn-media-v1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './pdf.min.js', './pdf.worker.min.js'];

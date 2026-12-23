@@ -152,9 +152,10 @@ body.has-ex:not(.viewing) #vpill{display:block}
 .tlvert{position:relative;margin:8px 0 8px 8px;padding-left:22px;border-left:3px solid var(--line)}
 .tlyear{font-weight:700;color:var(--accent);margin:10px 0 4px -22px;padding-left:4px;font-size:15px}
 .tlv{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:var(--shadow)}
-.tlv>i{position:absolute;left:-31px;top:14px;width:14px;height:14px;border-radius:50%;border:3px solid var(--bg)}
-.tlv.key{border-color:var(--gold)}.tlv.key>i{width:18px;height:18px;left:-33px;box-shadow:0 0 0 3px var(--gold)}
-.tlv.disp{border-style:dashed;border-color:var(--bad)}.tld{font-size:13px;color:var(--muted)}.tle{font-weight:600}
+.tlv>i{position:absolute;left:-30px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid var(--muted);font-style:normal}
+.tlv.key>i{width:24px;height:24px;left:-36px;top:10px;border:3px solid var(--bg);color:#fff;font-size:13px;line-height:18px;text-align:center}
+.tlv.key{border-left:4px solid var(--gold)}
+.tlbang{position:absolute;right:10px;top:10px;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;line-height:20px;text-align:center}.tld{font-size:13px;color:var(--muted)}.tle{font-weight:600}
 .tlgap{position:relative}.tlgap span{position:absolute;left:-18px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--muted);background:var(--bg);padding:0 6px}
 #tlp{position:fixed;inset:0;z-index:70;background:#0f1218;color:#f2f2f2;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom))}
 #tlp.on{display:flex}#tlp button{background:#232a36;color:#fff;border:1px solid #3a4252;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}#tlp button:disabled{opacity:.35}
@@ -833,67 +834,92 @@ function tlEvents(opt){
 function tlTracks(ev){ const t = []; ev.forEach(x => { const k = String(x.r.Track||'').trim() || 'Events'; if (!t.includes(k)) t.push(k); }); return t.length ? t : ['Events']; }
 
 /** Horizontal timeline as SVG. Long quiet stretches are shortened and marked with a break, so clusters stay readable. */
+function tlWrap(t, n, max){ const w = String(t).split(' '), out = []; let cur = '';
+  for (const x of w) { if ((cur + ' ' + x).trim().length > n && cur) { out.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); }
+  if (cur) out.push(cur); if (out.length > max) { out.length = max; out[max-1] = out[max-1].replace(/\s*\S*$/, '') + '…'; }
+  return out.map(l => l.length > n + 6 ? l.slice(0, n + 5) + '…' : l); }
 function tlSvg(ev, o){
-  o = Object.assign({ width: 1000, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', client: false, title: '', hi: null }, o || {});
-  const C = o.theme === 'dark' ? { ink:'#e8ebf0', muted:'#9aa3b2', line:'#3a4252', bg:'#1b2029', bad:'#ff7a70', gold:'#d8b25a' } : { ink:'#1c2230', muted:'#5d6676', line:'#cfcbc0', bg:'#ffffff', bad:'#b3261e', gold:'#a8842c' };
+  o = Object.assign({ width: 1000, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', client: false, title: '', hi: null, labels: null }, o || {});
+  const C = o.theme === 'dark' ? { ink:'#eef1f5', muted:'#98a1b0', line:'#465063', band:'rgba(255,255,255,.035)', bg:'#1b2029', card:'#232a36', bad:'#ff7a70', gold:'#e2bd60' }
+                               : { ink:'#1c2230', muted:'#606a7b', line:'#c9c4b8', band:'rgba(20,30,50,.035)', bg:'#ffffff', card:'#ffffff', bad:'#b3261e', gold:'#b08a2e' };
   const pal = TL_COLORS[o.theme === 'dark' ? 'dark' : 'light'];
   if (!ev.length) return '';
-  const tracks = tlTracks(ev), lane = 130, left = tracks.length > 1 || tracks[0] !== 'Events' ? 130 : 24, right = 40, top = o.title ? 64 : 18;
-  const perLane = Math.max(...tracks.map(tk => ev.filter(x => (String(x.r.Track||'').trim() || 'Events') === tk).length));
-  const W = o.fit ? o.width : Math.max(o.width, left + right + Math.min(perLane, 80) * 128), H = top + tracks.length * lane + 52;
-  // time -> x with long gaps compressed
+  // Label only key events by default (everything else is a quiet dot you can tap); "All" labels every event that has room.
+  const anyKey = ev.some(x => yes(x.r['Key event']));
+  const labelAll = o.labels === 'all' || (o.labels == null && !anyKey);
+  const tracks = tlTracks(ev), lane = labelAll ? 178 : 164, named = tracks.length > 1 || tracks[0] !== 'Events';
+  const left = named ? 150 : 28, right = 48, top = (o.title ? 70 : 14) + 34;
+  const perLane = Math.max(...tracks.map(tk => ev.filter(x => (String(x.r.Track||'').trim() || 'Events') === tk && (labelAll || yes(x.r['Key event']))).length));
+  const W = Math.max(o.width, left + right + Math.min(perLane, 60) * 190);
+  const LH = tracks.map(tk => ev.some(x => (String(x.r.Track||'').trim() || 'Events') === tk && (labelAll || yes(x.r['Key event']) || o.hi === x.r._k)) ? lane : 64);
+  const LT = LH.map((h, i) => top + LH.slice(0, i).reduce((a, b) => a + b, 0)), body = LH.reduce((a, b) => a + b, 0), H = top + body + 46;
+  // time -> x, with long quiet stretches shortened
   const ts = [...new Set(ev.flatMap(x => x.e ? [x.t, x.e] : [x.t]))].sort((a,b)=>a-b);
   const span = Math.max(ts[ts.length-1] - ts[0], 864e5), gaps = ts.slice(1).map((t,i) => t - ts[i]).sort((a,b)=>a-b), med = gaps.length ? gaps[Math.floor(gaps.length/2)] : span;
   const cap = Math.max(med * 4, 21 * 864e5, span * 0.02), segs = [], breaks = [];
   let acc = 0; for (let i = 0; i < ts.length; i++) { if (i) { const d = ts[i] - ts[i-1]; if (d > cap * 1.6) { breaks.push([ts[i-1], ts[i], acc + cap/2]); acc += cap; } else acc += d; } segs.push([ts[i], acc]); }
-  const total = Math.max(acc, 864e5), X = t => { let i = segs.findIndex(s => s[0] >= t); if (i < 0) i = segs.length - 1; if (segs[i][0] === t || i === 0) return left + 20 + (segs[i][1] / total) * (W - left - right - 40);
-    const a = segs[i-1], b = segs[i], f = (t - a[0]) / (b[0] - a[0]); return left + 20 + ((a[1] + f * (b[1] - a[1])) / total) * (W - left - right - 40); };
+  const total = Math.max(acc, 864e5), x0 = left + 24, xw = W - left - right - 48;
+  const X = t => { let i = segs.findIndex(s => s[0] >= t); if (i < 0) i = segs.length - 1; if (segs[i][0] === t || i === 0) return x0 + (segs[i][1] / total) * xw;
+    const a = segs[i-1], b = segs[i], f = (t - a[0]) / (b[0] - a[0]); return x0 + ((a[1] + f * (b[1] - a[1])) / total) * xw; };
+  const STAR = (cx, cy, r, fill) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i * Math.PI/5, rr = i % 2 ? r * 0.45 : r; p += (i ? 'L' : 'M') + (cx + rr*Math.cos(a)).toFixed(1) + ' ' + (cy + rr*Math.sin(a)).toFixed(1); } return `<path d="${p}Z" fill="${fill}"/>`; };
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Timeline of events"><rect width="${W}" height="${H}" fill="${C.bg}"/>`;
-  if (o.title) s += `<text x="24" y="30" font-size="20" font-weight="700" fill="${C.ink}">${esc(o.title)}</text><text x="24" y="50" font-size="12" fill="${C.muted}">${esc(o.sub || '')}</text>`;
-  // lanes
-  tracks.forEach((tk, i) => { const y = top + i * lane; s += `<line x1="${left}" y1="${y + lane/2}" x2="${W - right + 20}" y2="${y + lane/2}" stroke="${C.line}" stroke-width="2"/>`;
-    if (left > 30) s += `<text x="12" y="${y + lane/2 + 4}" font-size="13" font-weight="650" fill="${pal[i % pal.length]}">${esc(tk.length > 16 ? tk.slice(0,15)+'…' : tk)}</text>`; });
-  // axis ticks
-  const axisY = top + tracks.length * lane + 8, y0 = new Date(ts[0]).getUTCFullYear(), y1 = new Date(ts[ts.length-1]).getUTCFullYear(), months = total / (30.44*864e5);
-  const step = months > 48 ? 'y' : months > 5 ? 'm' : 'w', ticks = [];
-  if (step === 'y') for (let y = y0; y <= y1 + 1; y++) ticks.push([Date.UTC(y,0,1), String(y)]);
-  else if (step === 'm') { const every = months > 20 ? 3 : 1; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m += every) ticks.push([Date.UTC(y,m,1), TL_MON[m] + ' ' + y]); }
+  if (o.title) s += `<text x="24" y="32" font-size="22" font-weight="700" fill="${C.ink}">${esc(o.title)}</text><text x="24" y="54" font-size="13" fill="${C.muted}">${esc(o.sub || '')}</text>`;
+  // legend: what each mark means
+  const LY = top - 20; let lx = left; const leg = (svg, w) => { s += `<g transform="translate(${lx} ${LY})">${svg}</g>`; lx += w; };
+  leg(`<circle cx="9" cy="0" r="9" fill="${pal[0]}"/>${STAR(9,0,6,'#fff')}<text x="24" y="4" font-size="12" fill="${C.muted}">Key event</text>`, 100);
+  leg(`<circle cx="6" cy="0" r="5" fill="${C.bg}" stroke="${pal[0]}" stroke-width="2.5"/><text x="18" y="4" font-size="12" fill="${C.muted}">Event (tap for details)</text>`, 170);
+  if (ev.some(x => x.e)) leg(`<rect x="0" y="-5" width="30" height="10" rx="5" fill="${pal[0]}" opacity=".35"/><text x="38" y="4" font-size="12" fill="${C.muted}">Period</text>`, 90);
+  if (!o.client && ev.some(x => yes(x.r.Disputed))) leg(`<circle cx="8" cy="0" r="8" fill="${C.bad}"/><text x="8" y="4.5" font-size="12" font-weight="800" text-anchor="middle" fill="#fff">!</text><text x="22" y="4" font-size="12" fill="${C.muted}">Disputed</text>`, 100);
+  // lanes: soft bands and a label with the lane's colour
+  tracks.forEach((tk, i) => { const y = LT[i], lh = LH[i], col = pal[i % pal.length];
+    if (i % 2 === 0) s += `<rect x="0" y="${y}" width="${W}" height="${lh}" fill="${C.band}"/>`;
+    s += `<line x1="${x0 - 10}" y1="${y + lh/2}" x2="${W - right}" y2="${y + lh/2}" stroke="${C.line}" stroke-width="2" stroke-linecap="round"/>`;
+    if (named) s += `<circle cx="20" cy="${y + lh/2}" r="5" fill="${col}"/><text x="32" y="${y + lh/2 + 4.5}" font-size="13" font-weight="650" fill="${C.ink}">${esc(tk.length > 17 ? tk.slice(0,16)+'…' : tk)}</text>`; });
+  // axis
+  const axisY = top + body + 8, y0 = new Date(ts[0]).getUTCFullYear(), y1 = new Date(ts[ts.length-1]).getUTCFullYear(), months = total / (30.44*864e5);
+  const ticks = [];
+  if (months > 48) for (let y = y0; y <= y1 + 1; y++) ticks.push([Date.UTC(y,0,1), String(y)]);
+  else if (months > 4) { const every = months > 20 ? 3 : 1; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m += every) ticks.push([Date.UTC(y,m,1), TL_MON[m] + ' ' + y]); }
   else { let d = ts[0] - ((new Date(ts[0]).getUTCDay()) * 864e5); while (d <= ts[ts.length-1] + 7*864e5) { const x = new Date(d); ticks.push([d, TL_MON[x.getUTCMonth()]+' '+x.getUTCDate()]); d += 7*864e5; } }
-  s += `<line x1="${left}" y1="${axisY}" x2="${W - right + 20}" y2="${axisY}" stroke="${C.muted}" stroke-width="1"/>`;
-  let lastTx = -99;
-  ticks.filter(t => t[0] >= ts[0] - 1 && t[0] <= ts[ts.length-1] + 1 && !breaks.some(b => t[0] > b[0] && t[0] < b[1])).forEach(t => { const x = X(t[0]); if (x - lastTx < 46) return; lastTx = x;
-    s += `<line x1="${x}" y1="${axisY}" x2="${x}" y2="${axisY+5}" stroke="${C.muted}"/><text x="${x}" y="${axisY+19}" font-size="11" text-anchor="middle" fill="${C.muted}">${t[1]}</text>`; });
-  breaks.forEach(b => { const x = left + 20 + (b[2] / total) * (W - left - right - 40);
-    s += `<g><rect x="${x-9}" y="${top}" width="18" height="${tracks.length*lane}" fill="${C.bg}"/><path d="M${x-6} ${axisY-6} l6 -8 l0 16 l6 -8" stroke="${C.muted}" fill="none"/><text x="${x}" y="${axisY+34}" font-size="10" text-anchor="middle" fill="${C.muted}">${tlSpan(b[0], b[1])} later</text></g>`; });
-  const now = Date.now(); if (now > ts[0] && now < ts[ts.length-1]) { const x = X(now); s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${axisY}" stroke="${C.gold}" stroke-dasharray="4 4"/><text x="${x+4}" y="${top+10}" font-size="10" fill="${C.gold}">Today</text>`; }
-  // events: labels alternate above and below the lane, moving outward when they would collide
+  let lastTx = -999;
+  ticks.filter(t => t[0] >= ts[0] - 1 && t[0] <= ts[ts.length-1] + 1 && !breaks.some(b => t[0] > b[0] && t[0] < b[1])).forEach(t => { const x = X(t[0]); if (x - lastTx < 90) return; lastTx = x;
+    s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${axisY}" stroke="${C.line}" stroke-width="1" opacity=".35"/><text x="${x}" y="${axisY+16}" font-size="11.5" text-anchor="middle" fill="${C.muted}">${t[1]}</text>`; });
+  breaks.forEach(b => { const x = x0 + (b[2] / total) * xw;
+    s += `<g><rect x="${x-12}" y="${top}" width="24" height="${body}" fill="${C.bg}"/><line x1="${x-5}" y1="${top}" x2="${x-5}" y2="${axisY}" stroke="${C.line}" stroke-dasharray="3 4"/><line x1="${x+5}" y1="${top}" x2="${x+5}" y2="${axisY}" stroke="${C.line}" stroke-dasharray="3 4"/>`
+      + `<rect x="${x-46}" y="${axisY+4}" width="92" height="18" rx="9" fill="${C.card}" stroke="${C.line}"/><text x="${x}" y="${axisY+17}" font-size="11" text-anchor="middle" fill="${C.muted}">${tlSpan(b[0], b[1])} later</text></g>`; });
+  const now = Date.now(); if (now > ts[0] && now < ts[ts.length-1]) { const x = X(now); s += `<line x1="${x}" y1="${top}" x2="${x}" y2="${axisY}" stroke="${C.gold}" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${x+5}" y="${top+12}" font-size="11" font-weight="600" fill="${C.gold}">Today</text>`; }
+  // events
   tracks.forEach((tk, li) => {
-    const col = pal[li % pal.length], yc = top + li * lane + lane/2, used = [[], [], [], []], OFF = [-17, 17, -47, 47];
+    const col = pal[li % pal.length], yc = LT[li] + LH[li]/2, used = [[], []];
     const items = ev.filter(x => (String(x.r.Track||'').trim() || 'Events') === tk).map(x => {
-      const label = String(x.r.Event||'').replace(/\s+/g,' '), short = label.length > 34 ? label.slice(0,33).trim()+'…' : label;
+      const label = String(x.r.Event||'').replace(/\s+/g,' ').replace(/\.$/, ''), lines = tlWrap(label, 32, 2);
       const dlab = tlLabel(x.r.Date) + (x.e ? ' – ' + tlLabel(x.r['End date']) : '');
-      return { x, x1: X(x.t), x2: x.e ? X(x.e) : null, key: yes(x.r['Key event']), label, short, dlab, w: Math.max(Math.min(34, label.length) * 6.4, dlab.length * 5.4) + 14 };
+      return { x, x1: X(x.t), x2: x.e ? X(x.e) : null, key: yes(x.r['Key event']), disp: !o.client && yes(x.r.Disputed), hi: o.hi === x.r._k, label, lines, dlab, h: 24 + lines.length * 15, w: Math.max(...lines.map(l => l.length * 6.7), dlab.length * 5.8) + 22 };
     });
-    // key events claim label space first, then the rest in date order; an event with no free space keeps its dot only
-    [...items.filter(i => i.key), ...items.filter(i => !i.key)].forEach(it => {
-      const k = [0,1,2,3].find(k => !used[k].some(([a,b]) => it.x1 < b && it.x1 + it.w > a));
-      if (k !== undefined) { used[k].push([it.x1 - 2, it.x1 + it.w]); it.slot = k; }
+    // callout boxes: the highlighted event first, then key events, then (if "All") the rest; above the line, then below; no box if no room
+    const want = items.filter(it => it.hi || it.key || labelAll);
+    [...want.filter(i => i.hi), ...want.filter(i => !i.hi && i.key), ...want.filter(i => !i.hi && !i.key)].forEach(it => {
+      const bx = Math.min(Math.max(it.x1 - it.w/2, x0 - 16), W - right - it.w + 30);
+      const k = [0,1].find(k => !used[k].some(([a,b]) => bx < b + 8 && bx + it.w > a - 8));
+      if (k !== undefined) { used[k].push([bx, bx + it.w]); it.slot = k; it.bx = bx; }
     });
+    items.forEach(it => { if (it.x2) s += `<rect x="${it.x1}" y="${yc-6}" width="${Math.max(8, it.x2-it.x1)}" height="12" rx="6" fill="${col}" opacity="${it.hi?0.75:0.32}"/>`; });
     items.forEach(it => {
-      const x = it.x, x1 = it.x1, x2 = it.x2, key = it.key, disp = !o.client && yes(x.r.Disputed), hi = o.hi === x.r._k, has = it.slot !== undefined, ly = yc + (has ? OFF[it.slot] : -17);
-      if (x2) s += `<rect x="${x1}" y="${yc-7}" width="${Math.max(6, x2-x1)}" height="14" rx="7" fill="${col}" opacity="${hi?0.9:0.45}"${disp?` stroke="${C.bad}" stroke-dasharray="4 3" stroke-width="2"`:''}/>`;
-      s += `<g class="tlev" data-k="${esc(x.r._k)}" style="cursor:pointer"><title>${esc(it.dlab)}: ${esc(it.label)}</title>`
-        + (has ? `<line x1="${x1}" y1="${yc}" x2="${x1}" y2="${ly + (ly < yc ? 4 : -12)}" stroke="${col}" stroke-width="1" opacity=".6"/>` : '')
-        + `<circle cx="${x1}" cy="${yc}" r="${key?10:6.5}" fill="${hi?C.gold:col}" stroke="${disp?C.bad:(key?C.gold:C.bg)}" stroke-width="${key||disp?3:2}"${disp?' stroke-dasharray="3 2"':''}/>`
-        + (has ? `<text x="${x1+4}" y="${ly}" font-size="12" font-weight="${key?700:500}" fill="${C.ink}">${esc(it.short)}</text>`
-        + `<text x="${x1+4}" y="${ly + (ly < yc ? -13 : 13)}" font-size="10" fill="${C.muted}">${esc(it.dlab)}</text>` : '') + `</g>`;
+      const { x1 } = it, has = it.slot !== undefined;
+      let g = `<g class="tlev" data-k="${esc(it.x.r._k)}" style="cursor:pointer"><title>${esc(it.dlab)}: ${esc(it.label)}</title><circle cx="${x1}" cy="${yc}" r="16" fill="transparent"/>`;
+      if (has) {
+        const up = it.slot === 0, by = up ? yc - 20 - it.h : yc + 20, sy1 = up ? yc - (it.key ? 12 : 7) : yc + (it.key ? 12 : 7), sy2 = up ? by + it.h : by;
+        g += `<line x1="${x1}" y1="${sy1}" x2="${x1}" y2="${sy2}" stroke="${col}" stroke-width="1.5"/>`
+          + `<rect x="${it.bx}" y="${by}" width="${it.w}" height="${it.h}" rx="9" fill="${it.hi ? col : C.card}" stroke="${it.hi ? col : (it.key ? col : C.line)}" stroke-width="${it.key ? 1.8 : 1}"/>`
+          + it.lines.map((l, n) => `<text x="${it.bx + 11}" y="${by + 17 + n * 15}" font-size="12.5" font-weight="${it.key ? 700 : 550}" fill="${it.hi ? '#fff' : C.ink}">${esc(l)}</text>`).join('')
+          + `<text x="${it.bx + 11}" y="${by + it.h - 8}" font-size="10.5" fill="${it.hi ? '#fff' : C.muted}">${esc(it.dlab)}</text>`;
+      }
+      if (it.key || it.hi) g += `<circle cx="${x1}" cy="${yc}" r="11" fill="${it.hi ? C.gold : col}" stroke="${C.bg}" stroke-width="2.5"/>` + STAR(x1, yc, 7, '#fff');
+      else g += `<circle cx="${x1}" cy="${yc}" r="5.5" fill="${C.bg}" stroke="${col}" stroke-width="2.5"/>`;
+      if (it.disp) { const bx = x1 + (it.key ? 9 : 6), byy = yc - (it.key ? 9 : 7); g += `<circle cx="${bx}" cy="${byy}" r="6.5" fill="${C.bad}" stroke="${C.bg}" stroke-width="1.5"/><text x="${bx}" y="${byy + 4}" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">!</text>`; }
+      s += g + '</g>';
     });
   });
-  if (!o.client && ev.some(x => yes(x.r.Disputed)) || ev.some(x => yes(x.r['Key event']))) {
-    const ly = H - 12, lx = W - right - 300; s += `<g font-size="11" fill="${C.muted}" transform="translate(${lx - left} 0)"><circle cx="${left+6}" cy="${ly-4}" r="6" fill="${pal[0]}" stroke="${C.gold}" stroke-width="3"/><text x="${left+18}" y="${ly}">key event</text>`
-      + (o.client ? '' : `<circle cx="${left+110}" cy="${ly-4}" r="6" fill="${pal[0]}" stroke="${C.bad}" stroke-width="3" stroke-dasharray="3 2"/><text x="${left+122}" y="${ly}">disputed</text>`)
-      + `<rect x="${left+(o.client?100:200)}" y="${ly-10}" width="28" height="12" rx="6" fill="${pal[0]}" opacity=".55"/><text x="${left+(o.client?134:234)}" y="${ly}">period</text></g>`;
-  }
   return s + '</svg>';
 }
 
@@ -906,7 +932,7 @@ function tlVertical(ev, o){
     if (prev !== null) { const gap = x.t - prev, h = Math.max(6, Math.min(70, Math.log10(1 + gap/864e5) * 22));
       out += `<div class="tlgap" style="height:${h}px">${gap > 60*864e5 ? `<span>${tlSpan(prev, x.t)} later</span>` : ''}</div>`; }
     if (y !== yr) { out += `<div class="tlyear">${y}</div>`; yr = y; }
-    out += `<div class="tlv ${key?'key':''} ${disp?'disp':''}" onclick="tlOpen('${x.r._k}',${o.client?1:0})"><i style="background:${col}"></i><div><div class="tld">${esc(tlLabel(x.r.Date))}${x.e?' – '+esc(tlLabel(x.r['End date']))+` <span class="muted">(${tlSpan(x.t,x.e)})</span>`:''}</div><div class="tle">${esc(x.r.Event)}</div>${x.r.Track&&tracks.length>1?`<div class="muted small" style="color:${col}">${esc(x.r.Track)}</div>`:''}</div></div>`;
+    out += `<div class="tlv ${key?'key':''} ${disp?'disp':''}" onclick="tlOpen('${x.r._k}',${o.client?1:0})"><i style="${key?`background:${col}`:`border-color:${col}`}">${key?'★':''}</i>${disp?'<b class="tlbang" title="Disputed">!</b>':''}<div><div class="tld">${esc(tlLabel(x.r.Date))}${x.e?' – '+esc(tlLabel(x.r['End date']))+` <span class="muted">(${tlSpan(x.t,x.e)})</span>`:''}</div><div class="tle">${esc(x.r.Event)}</div>${x.r.Track&&tracks.length>1?`<div class="muted small" style="color:${col}">${esc(x.r.Track)}</div>`:''}</div></div>`;
     prev = x.e || x.t;
   });
   return `<div class="tlvert">${out}</div>`;
@@ -930,12 +956,12 @@ VIEWS.chronology = (sel, side) => {
   const opt = { q: S.filters.ch, disp: S.filters.disp, key: S.filters.tlkey };
   const seg = side ? '' : `<div class="seg noprint">${[['list','List'],['timeline','Timeline']].map(([k,l])=>`<button class="${mode===k?'on':''}" onclick="S.filters.tlm='${k}';render()">${l}</button>`).join('')}</div>`;
   const head = side ? '' : `<div class="row" style="flex-wrap:wrap;gap:6px"><h1 class="grow">Chronology</h1>${seg}<button class="btn sm noprint" onclick="tlPresent()">▶ Present</button><button class="btn sm noprint" onclick="tlImage()">Image</button>${pdfBtn('Chronology')}${addBtn('Chronology',{ID:nextId('Chronology','C')},'Event')}</div>`;
-  const tools = `<div class="tools">${fInput('ch','Filter events')}<label class="small"><input type="checkbox" ${S.filters.disp?'checked':''} onchange="S.filters.disp=this.checked;render()"> Disputed only</label><label class="small"><input type="checkbox" ${S.filters.tlkey?'checked':''} onchange="S.filters.tlkey=this.checked;render()"> Key events only</label></div>`;
+  const tools = `<div class="tools">${fInput('ch','Filter events')}<label class="small"><input type="checkbox" ${S.filters.disp?'checked':''} onchange="S.filters.disp=this.checked;render()"> Disputed only</label><label class="small"><input type="checkbox" ${S.filters.tlkey?'checked':''} onchange="S.filters.tlkey=this.checked;render()"> Key events only</label>${mode==='timeline'&&innerWidth>=760?`<span class="small muted">Labels</span><div class="seg">${[['key','Key events'],['all','All']].map(([k,l])=>`<button class="${(S.filters.tllab||'key')===k?'on':''}" onclick="S.filters.tllab='${k}';render()">${l}</button>`).join('')}</div>`:''}</div>`;
   if (mode === 'timeline') {
     const ev = tlEvents(opt), undated = rows('Chronology').filter(r => !tlDate(r.Date)).length;
     setTimeout(() => tlWire(document.getElementById('main')), 0);
     return head + tools + (ev.length ? (innerWidth >= 760
-      ? `<div class="tlwrap card">${tlSvg(ev, { width: Math.max(700, (document.getElementById('main')||{clientWidth:900}).clientWidth - 60) })}</div><p class="muted small">Tap an event for details. Gold rings mark key events${ev.some(x=>yes(x.r.Disputed))?', dashed red rings mark disputed ones':''}; bars show periods (fill in “End date”); “Track” puts events in their own rows. Long quiet stretches are shortened and marked “… later.”${undated?` ${undated} undated event${undated>1?'s are':' is'} not shown.`:''}</p>`
+      ? `<div class="tlwrap card">${tlSvg(ev, { width: Math.max(700, (document.getElementById('main')||{clientWidth:900}).clientWidth - 60), labels: S.filters.tllab || (ev.some(x=>yes(x.r['Key event'])) ? 'key' : 'all') })}</div><p class="muted small">Tap any dot for the event and its exhibits. Long quiet stretches are shortened and marked “… later.”${undated?` ${undated} undated event${undated>1?'s are':' is'} not shown.`:''}</p>`
       : tlVertical(ev)) : empty('No dated events match. Add events with a date, or clear the filters.'));
   }
   let all = rows('Chronology').slice().sort((a,b)=>String(a.Date||'9999').localeCompare(String(b.Date||'9999')));
@@ -1082,7 +1108,7 @@ function tlStep(d){ TP.i = Math.min(TP.ev.length - 1, Math.max(0, TP.i + d)); tl
 function tlExit(){ const el = document.getElementById('tlp'); if (el) el.classList.remove('on'); try { document.fullscreenElement && document.exitFullscreen(); } catch(e) {} }
 function tlDraw(){
   const el = document.getElementById('tlp'), x = TP.ev[TP.i], r = x.r, w = innerWidth;
-  const mini = tlSvg(TP.ev, { width: Math.max(w - 40, 600), theme: 'dark', client: TP.client, hi: r._k });
+  const mini = tlSvg(TP.ev, { width: Math.max(w - 40, 600), theme: 'dark', client: TP.client, hi: r._k, labels: 'key' });
   el.innerHTML = `<div class="tlp-top"><span>${esc(TP.client ? (caseField('Matter')||S.c.name) : S.c.name)}</span><span>${TP.i+1} of ${TP.ev.length}</span><button onclick="tlExit()">✕ Close</button></div>
     <div class="tlp-main"><div class="tlp-date">${esc(tlLabel(r.Date))}${x.e?' – '+esc(tlLabel(r['End date'])):''}</div>
     ${r.Track?`<div class="tlp-track">${esc(r.Track)}</div>`:''}<div class="tlp-ev">${esc(r.Event)}</div>
