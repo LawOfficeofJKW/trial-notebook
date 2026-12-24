@@ -16,8 +16,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f6f5f1;--panel:#fff;--ink:#1c2230;--muted:#5d6676;--line:#dcd9d0;--accent:#1f3a5f;--gold:#a8842c;--ok:#2e7d4f;--warn:#b26a00;--bad:#b3261e;--chip:#eef1f6;--focus:#2b6cb0;--shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.05)}
-[data-theme=dark]{--bg:#12151b;--panel:#1b2029;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2c3340;--accent:#8fb3e8;--gold:#d8b25a;--ok:#5ec48a;--warn:#f0a83a;--bad:#ff7a70;--chip:#252c38;--focus:#8fb3e8;--shadow:none}
+:root{--t-prep:#2f6db5;--t-people:#2e8a57;--t-evid:#c98a12;--t-court:#c2412d;--t-resolve:#7b52b8;--bg:#f6f5f1;--panel:#fff;--ink:#1c2230;--muted:#5d6676;--line:#dcd9d0;--accent:#1f3a5f;--gold:#a8842c;--ok:#2e7d4f;--warn:#b26a00;--bad:#b3261e;--chip:#eef1f6;--focus:#2b6cb0;--shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.05)}
+[data-theme=dark]{--t-prep:#78a9ec;--t-people:#5ec48a;--t-evid:#f0b445;--t-court:#ff8a72;--t-resolve:#b896f0;--bg:#12151b;--panel:#1b2029;--ink:#e8ebf0;--muted:#9aa3b2;--line:#2c3340;--accent:#8fb3e8;--gold:#d8b25a;--ok:#5ec48a;--warn:#f0a83a;--bad:#ff7a70;--chip:#252c38;--focus:#8fb3e8;--shadow:none}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -167,6 +167,26 @@ body.has-ex:not(.viewing) #vpill{display:block}
 .tlp-mini{overflow-x:auto;border-top:1px solid #2c3340;padding-top:6px;max-height:42vh}.tlp-mini svg{display:block}
 .tlp-nav{display:flex;justify-content:space-between;margin-top:10px}
 @media print{.tlwrap{overflow:visible}.tlwrap svg{max-width:100%;height:auto}}
+
+.padtitle{font-size:18px;font-weight:650;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);min-width:0;flex:1 1 220px}
+.padwrap select{max-width:100%}
+.padgrid{display:grid;grid-template-columns:1fr;gap:12px}.padgrid.with-side{grid-template-columns:minmax(0,1fr) 320px}
+@media(max-width:1000px){.padgrid.with-side{grid-template-columns:1fr}}
+.padpaper{width:100%;min-height:62vh;resize:vertical;border:1px solid #e3d98a;border-radius:6px;padding:12px 18px 12px 72px;font-size:19px;line-height:34px;color:#1b2a4a;
+  background-color:#fdf6c3;background-image:linear-gradient(90deg,transparent 58px,rgba(200,40,40,.5) 58px,rgba(200,40,40,.5) 60px,transparent 60px),repeating-linear-gradient(#fdf6c3 0 33px,rgba(80,120,190,.35) 33px 34px);background-attachment:local;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.padink{border:1px solid #e3d98a;border-radius:6px;overflow:hidden;touch-action:pan-y;max-width:900px}.padink canvas{display:block;width:100%;height:auto;touch-action:none}
+.padtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.padtools .pen{width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}.padtools .pen.on{box-shadow:0 0 0 3px var(--accent)}
+.padmic{display:flex;gap:12px;align-items:center;margin-top:10px}.padmic .btn{font-size:17px;padding:12px 20px}.btn.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.padside{max-height:75vh;overflow:auto;font-size:15px}.padps{border-left:3px solid var(--line);padding:4px 8px;margin:6px 0}.padol{display:flex;gap:6px;margin:6px 0;align-items:flex-start}
+.padflags{margin-top:10px}.padflaghead{margin-top:10px}.padflag{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.padready .row span:first-child{width:22px}
+
+nav button{position:relative}nav button.tab{border-left:5px solid var(--tc,transparent);border-radius:0 8px 8px 0;margin:1px 0}
+nav button.tab.on{background:color-mix(in srgb,var(--tc) 14%,var(--panel));color:var(--ink)}
+nav .tabgrp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);font-weight:700;margin:12px 4px 3px 10px}
+#main{border-top:5px solid var(--tc,transparent)}
+#tabbar button.on{color:var(--tc,var(--accent))}#tabbar button.on i{border-bottom:3px solid var(--tc,var(--accent))}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tc);margin-right:6px}
 @media(max-width:759px){.row>h1.grow{flex-basis:100%}}
 @media print{#viewer,#vpill{display:none!important}}
 @media print{header,nav,aside,#fab,#tabbar,.tools,.btn,.noprint{display:none!important}#body{display:block}main{overflow:visible;padding:0}body{background:#fff;color:#000;font:12pt "Times New Roman",serif}.card{box-shadow:none;border:0;border-bottom:1px solid #ccc;border-radius:0}}
@@ -445,6 +465,28 @@ const API = {
     }
   },
 
+  /** Legal pad: save one handwriting page as a PNG in "Trial Notebook Pad" beside the case Sheet.
+      With fileId, replace that file's contents (same link); otherwise create it. */
+  async savePadPage(id, fileId, name, blob) {
+    if (fileId) {
+      try {
+        const f = await gjson(UPLOAD + '/' + fileId + '?uploadType=media&supportsAllDrives=true&fields=id,webViewLink', { method: 'PATCH', headers: { 'Content-Type': 'image/png' }, body: blob });
+        return { id: f.id, url: f.webViewLink || ('https://drive.google.com/file/d/' + f.id + '/view') };
+      } catch (e) { /* file deleted or moved: fall through and make a new one */ }
+    }
+    let folder = LS.get('padfolder.' + id);
+    if (!folder) {
+      const file = await gjson(DRIVE + 'files/' + id + '?fields=parents&supportsAllDrives=true');
+      const base = (file.parents || [])[0] || 'root';
+      const found = await gjson(DRIVE + 'files?' + new URLSearchParams({ q: `name = 'Trial Notebook Pad' and mimeType = '${FOLDER}' and ${qd(base)} in parents and trashed = false`, fields: 'files(id)', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true' }));
+      folder = (found.files && found.files[0]) ? found.files[0].id
+        : (await jpost(DRIVE + 'files?supportsAllDrives=true&fields=id', { name: 'Trial Notebook Pad', mimeType: FOLDER, parents: [base] })).id;
+      LS.set('padfolder.' + id, folder);
+    }
+    const out = await upload({ name: name.replace(/[^\w .-]/g, '') + '.png', mimeType: 'image/png', parents: [folder] }, blob);
+    return { id: out.id, url: out.webViewLink || ('https://drive.google.com/file/d/' + out.id + '/view') };
+  },
+
   /** Exhibit viewer: a Drive file's bytes (PDF or image), from this device's saved copy when there is one. */
   async getViewerFile(id) {
     const saved = await OFFLINE.get(id);
@@ -643,7 +685,7 @@ function savedNote(id) { const s = LS.get('saved.' + id); return s ? ` · <span 
 
 </script>
 <script>
-const SCHEMA = {"tabs": [{"name": "Case", "module": "dashboard", "cols": [{"h": "Field", "t": "text", "w": 200}, {"h": "Value", "t": "long", "w": 520}]}, {"name": "Deadlines", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 200}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Done", "t": "check", "w": 60}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Theory", "module": "theory", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Type", "t": "select", "w": 150, "o": ["Our theory", "Theme", "Story beat", "Undisputed fact", "Key admission", "Opponent theory", "Bad fact"]}, {"h": "Text", "t": "long", "w": 420}, {"h": "Our answer / use", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 220}]}, {"name": "Elements", "module": "elements", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Claim / defense", "t": "text", "w": 200}, {"h": "Element", "t": "long", "w": 300}, {"h": "Authority", "t": "text", "w": 220}, {"h": "Burden & standard", "t": "text", "w": 160}, {"h": "Witnesses", "t": "refs", "w": 120}, {"h": "Exhibits", "t": "refs", "w": 120}, {"h": "Status", "t": "select", "w": 100, "o": ["Proved", "At risk", "Open", "Conceded", "N/A"]}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Chronology", "module": "chronology", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 380}, {"h": "Source / pinpoint", "t": "text", "w": 220}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Significance", "t": "long", "w": 280}, {"h": "Disputed", "t": "check", "w": 80}, {"h": "End date", "t": "date", "w": 100}, {"h": "Track", "t": "text", "w": 140}, {"h": "Key event", "t": "check", "w": 80}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Witnesses", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Name", "t": "text", "w": 200}, {"h": "Side", "t": "select", "w": 90, "o": ["Ours", "Theirs", "Adverse", "Neutral"]}, {"h": "Role", "t": "text", "w": 220}, {"h": "Call order", "t": "number", "w": 80}, {"h": "Subpoena / status", "t": "text", "w": 160}, {"h": "Contact", "t": "text", "w": 200}, {"h": "Time est. (min)", "t": "number", "w": 90}, {"h": "Summary", "t": "long", "w": 360}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Outlines", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Part", "t": "select", "w": 100, "o": ["Direct", "Cross", "Redirect", "Recross", "Voir dire", "Impeachment"]}, {"h": "Chapter", "t": "text", "w": 200}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Question / statement", "t": "long", "w": 380}, {"h": "Expected answer", "t": "long", "w": 260}, {"h": "Source / pinpoint", "t": "text", "w": 200}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Prior statements", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Date", "t": "date", "w": 100}, {"h": "Form", "t": "select", "w": 130, "o": ["Deposition", "Affidavit / declaration", "Letter / email", "Report", "Recording", "Prior testimony", "Interview notes", "Other"]}, {"h": "Statement", "t": "long", "w": 400}, {"h": "Pinpoint", "t": "text", "w": 160}, {"h": "Exhibit", "t": "text", "w": 80}]}, {"name": "Exhibits", "module": "exhibits", "cols": [{"h": "No.", "t": "text", "w": 60}, {"h": "Description", "t": "long", "w": 320}, {"h": "Date", "t": "date", "w": 100}, {"h": "Bates / file", "t": "text", "w": 160}, {"h": "Link", "t": "url", "w": 160}, {"h": "Sponsoring witness", "t": "ref", "w": 110}, {"h": "Foundation", "t": "long", "w": 240}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Expected objection", "t": "text", "w": 180}, {"h": "Our response", "t": "long", "w": 240}, {"h": "Status", "t": "select", "w": 120, "o": ["Identified", "Pre-marked", "Exchanged", "Stipulated", "Offered", "Admitted", "Admitted in part", "Excluded", "Withdrawn"]}, {"h": "Ruling / notes", "t": "long", "w": 240}, {"h": "Storage", "t": "select", "w": 130, "o": ["Google Drive", "External drive", "Paper / physical", "Other"]}, {"h": "External path", "t": "text", "w": 260}]}, {"name": "Law", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Issue", "t": "text", "w": 200}, {"h": "Authority", "t": "text", "w": 280}, {"h": "Pincite", "t": "text", "w": 80}, {"h": "Proposition", "t": "long", "w": 380}, {"h": "Use", "t": "text", "w": 180}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}, {"h": "Link", "t": "url", "w": 160}]}, {"name": "Motions", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Motion / issue", "t": "long", "w": 300}, {"h": "Filed by", "t": "text", "w": 100}, {"h": "Date", "t": "date", "w": 100}, {"h": "Status", "t": "select", "w": 110, "o": ["To draft", "Drafted", "Filed", "Opposed", "Argued", "Granted", "Granted in part", "Denied", "Reserved", "Withdrawn"]}, {"h": "Ruling", "t": "long", "w": 240}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Objections", "module": "objections", "cols": [{"h": "Kind", "t": "select", "w": 100, "o": ["Objection", "Foundation", "Impeachment", "Procedure"]}, {"h": "Name", "t": "text", "w": 200}, {"h": "Forums", "t": "text", "w": 160}, {"h": "Rule / source", "t": "long", "w": 260}, {"h": "Make it", "t": "long", "w": 300}, {"h": "Respond to it", "t": "long", "w": 320}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}]}, {"name": "Jury", "module": "jury", "cols": [{"h": "Seat", "t": "number", "w": 60}, {"h": "Juror no.", "t": "text", "w": 80}, {"h": "Name", "t": "text", "w": 160}, {"h": "Answers / notes", "t": "long", "w": 360}, {"h": "Rating", "t": "select", "w": 70, "o": ["1", "2", "3", "4", "5"]}, {"h": "Challenge", "t": "select", "w": 110, "o": ["None", "Keep", "Peremptory", "For cause", "Excused"]}, {"h": "By", "t": "select", "w": 80, "o": ["Us", "Them", "Court"]}, {"h": "Reason", "t": "long", "w": 240}]}, {"name": "Voir dire", "module": "voirdire", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 150, "o": ["Standard panel", "Case-specific", "Bench follow-up", "Cause challenge", "Their rehabilitation"]}, {"h": "Topic", "t": "text", "w": 150}, {"h": "Question", "t": "long", "w": 400}, {"h": "Listen for", "t": "long", "w": 260}, {"h": "Red flag", "t": "long", "w": 220}, {"h": "Applies to", "t": "select", "w": 90, "o": ["All", "Civil", "Criminal"]}, {"h": "Asked", "t": "check", "w": 60}, {"h": "Notes", "t": "long", "w": 240}]}, {"name": "Instructions", "module": "jury", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Instruction", "t": "long", "w": 320}, {"h": "Source", "t": "text", "w": 220}, {"h": "Proposed by", "t": "select", "w": 100, "o": ["Us", "Them", "Joint", "Court"]}, {"h": "Status", "t": "select", "w": 100, "o": ["Proposed", "Agreed", "Disputed", "Given", "Refused"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Speeches", "module": "speeches", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Speech", "t": "select", "w": 150, "o": ["Opening", "Closing", "Rebuttal", "Oral argument", "Mediation statement", "Allocution"]}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Point", "t": "long", "w": 380}, {"h": "Support", "t": "text", "w": 220}, {"h": "Promise", "t": "check", "w": 70}, {"h": "Proved", "t": "select", "w": 80, "o": ["Yes", "Partly", "No", ""]}]}, {"name": "Log", "module": "log", "cols": [{"h": "Timestamp", "t": "text", "w": 140}, {"h": "Day", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Type", "t": "select", "w": 130, "o": ["Note", "Ruling", "Objection", "Exhibit", "Use in closing", "Their promise", "To do"]}, {"h": "Entry", "t": "long", "w": 480}, {"h": "Flag", "t": "check", "w": 60}]}, {"name": "Negotiation", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Tool", "t": "select", "w": 160, "o": ["Accusation audit", "Calibrated question", "Label", "Black Swan", "BATNA", "WATNA", "Target", "Walk-away", "Concession plan", "Mediator point", "Term"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Damages", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Category", "t": "text", "w": 300}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Source / exhibit", "t": "text", "w": 200}, {"h": "Status", "t": "select", "w": 160, "o": ["Incurred", "Paid", "Credit", "Estimated", "Continuing", "Reference (not in total)"]}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Offers", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "From", "t": "text", "w": 120}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Terms", "t": "long", "w": 320}, {"h": "Response / next move", "t": "long", "w": 320}]}, {"name": "Checklist", "module": "checklist", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 130, "o": ["Client prep", "Witness prep", "Exhibits", "Logistics", "Bring to court", "Tech check", "Post-hearing"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Due", "t": "date", "w": 100}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Clips", "module": "exhibits", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "File", "t": "text", "w": 200}, {"h": "Start", "t": "text", "w": 80}, {"h": "End", "t": "text", "w": 80}, {"h": "Label", "t": "long", "w": 320}, {"h": "Use", "t": "select", "w": 130, "o": ["Opening", "Direct", "Cross", "Impeachment", "Closing", "Mediation", "Reference"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Updates", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Found", "t": "date", "w": 100}, {"h": "Source", "t": "text", "w": 220}, {"h": "Tab", "t": "text", "w": 120}, {"h": "Proposed change", "t": "long", "w": 420}, {"h": "Status", "t": "select", "w": 110, "o": ["Proposed", "Accepted", "Rejected", "Applied"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Settings", "module": "settings", "cols": [{"h": "Module", "t": "text", "w": 140}, {"h": "Jury trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Bench trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Evidentiary hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Administrative hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Immigration merits", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Mediation / settlement", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Oral argument", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Sentencing", "t": "select", "w": 110, "o": ["Yes", "No"]}]}], "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"], "modules": [{"key": "dashboard", "label": "Dashboard", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "theory", "label": "Theory & theme", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "elements", "label": "Elements", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "chronology", "label": "Chronology", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "witnesses", "label": "Witnesses", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "exhibits", "label": "Exhibits", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "law", "label": "Law & motions", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "objections", "label": "Objections", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Sentencing"]}, {"key": "voirdire", "label": "Voir dire", "forums": ["Jury trial"]}, {"key": "jury", "label": "Jury & strikes", "forums": ["Jury trial"]}, {"key": "speeches", "label": "Opening & closing", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "log", "label": "Live log", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "negotiation", "label": "Mediation & damages", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Mediation / settlement"]}, {"key": "checklist", "label": "Checklist", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "client", "label": "Client view", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}]};
+const SCHEMA = {"tabs": [{"name": "Case", "module": "dashboard", "cols": [{"h": "Field", "t": "text", "w": 200}, {"h": "Value", "t": "long", "w": 520}]}, {"name": "Deadlines", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 200}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Done", "t": "check", "w": 60}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Theory", "module": "theory", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Type", "t": "select", "w": 150, "o": ["Our theory", "Theme", "Story beat", "Undisputed fact", "Key admission", "Opponent theory", "Bad fact"]}, {"h": "Text", "t": "long", "w": 420}, {"h": "Our answer / use", "t": "long", "w": 360}, {"h": "Source", "t": "text", "w": 220}]}, {"name": "Elements", "module": "elements", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Claim / defense", "t": "text", "w": 200}, {"h": "Element", "t": "long", "w": 300}, {"h": "Authority", "t": "text", "w": 220}, {"h": "Burden & standard", "t": "text", "w": 160}, {"h": "Witnesses", "t": "refs", "w": 120}, {"h": "Exhibits", "t": "refs", "w": 120}, {"h": "Status", "t": "select", "w": 100, "o": ["Proved", "At risk", "Open", "Conceded", "N/A"]}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Chronology", "module": "chronology", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Event", "t": "long", "w": 380}, {"h": "Source / pinpoint", "t": "text", "w": 220}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Significance", "t": "long", "w": 280}, {"h": "Disputed", "t": "check", "w": 80}, {"h": "End date", "t": "date", "w": 100}, {"h": "Track", "t": "text", "w": 140}, {"h": "Key event", "t": "check", "w": 80}, {"h": "Show client", "t": "check", "w": 90}]}, {"name": "Witnesses", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Name", "t": "text", "w": 200}, {"h": "Side", "t": "select", "w": 90, "o": ["Ours", "Theirs", "Adverse", "Neutral"]}, {"h": "Role", "t": "text", "w": 220}, {"h": "Call order", "t": "number", "w": 80}, {"h": "Subpoena / status", "t": "text", "w": 160}, {"h": "Contact", "t": "text", "w": 200}, {"h": "Time est. (min)", "t": "number", "w": 90}, {"h": "Summary", "t": "long", "w": 360}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Outlines", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Part", "t": "select", "w": 100, "o": ["Direct", "Cross", "Redirect", "Recross", "Voir dire", "Impeachment"]}, {"h": "Chapter", "t": "text", "w": 200}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Question / statement", "t": "long", "w": 380}, {"h": "Expected answer", "t": "long", "w": 260}, {"h": "Source / pinpoint", "t": "text", "w": 200}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Prior statements", "module": "witnesses", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Date", "t": "date", "w": 100}, {"h": "Form", "t": "select", "w": 130, "o": ["Deposition", "Affidavit / declaration", "Letter / email", "Report", "Recording", "Prior testimony", "Interview notes", "Other"]}, {"h": "Statement", "t": "long", "w": 400}, {"h": "Pinpoint", "t": "text", "w": 160}, {"h": "Exhibit", "t": "text", "w": 80}]}, {"name": "Exhibits", "module": "exhibits", "cols": [{"h": "No.", "t": "text", "w": 60}, {"h": "Description", "t": "long", "w": 320}, {"h": "Date", "t": "date", "w": 100}, {"h": "Bates / file", "t": "text", "w": 160}, {"h": "Link", "t": "url", "w": 160}, {"h": "Sponsoring witness", "t": "ref", "w": 110}, {"h": "Foundation", "t": "long", "w": 240}, {"h": "Elements", "t": "refs", "w": 90}, {"h": "Expected objection", "t": "text", "w": 180}, {"h": "Our response", "t": "long", "w": 240}, {"h": "Status", "t": "select", "w": 120, "o": ["Identified", "Pre-marked", "Exchanged", "Stipulated", "Offered", "Admitted", "Admitted in part", "Excluded", "Withdrawn"]}, {"h": "Ruling / notes", "t": "long", "w": 240}, {"h": "Storage", "t": "select", "w": 130, "o": ["Google Drive", "External drive", "Paper / physical", "Other"]}, {"h": "External path", "t": "text", "w": 260}]}, {"name": "Law", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Issue", "t": "text", "w": 200}, {"h": "Authority", "t": "text", "w": 280}, {"h": "Pincite", "t": "text", "w": 80}, {"h": "Proposition", "t": "long", "w": 380}, {"h": "Use", "t": "text", "w": 180}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}, {"h": "Link", "t": "url", "w": 160}]}, {"name": "Motions", "module": "law", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Motion / issue", "t": "long", "w": 300}, {"h": "Filed by", "t": "text", "w": 100}, {"h": "Date", "t": "date", "w": 100}, {"h": "Status", "t": "select", "w": 110, "o": ["To draft", "Drafted", "Filed", "Opposed", "Argued", "Granted", "Granted in part", "Denied", "Reserved", "Withdrawn"]}, {"h": "Ruling", "t": "long", "w": 240}, {"h": "Notes", "t": "long", "w": 300}]}, {"name": "Objections", "module": "objections", "cols": [{"h": "Kind", "t": "select", "w": 100, "o": ["Objection", "Foundation", "Impeachment", "Procedure"]}, {"h": "Name", "t": "text", "w": 200}, {"h": "Forums", "t": "text", "w": 160}, {"h": "Rule / source", "t": "long", "w": 260}, {"h": "Make it", "t": "long", "w": 300}, {"h": "Respond to it", "t": "long", "w": 320}, {"h": "Verified", "t": "select", "w": 100, "o": ["Verified", "Re-verify", "Unverified"]}]}, {"name": "Jury", "module": "jury", "cols": [{"h": "Seat", "t": "number", "w": 60}, {"h": "Juror no.", "t": "text", "w": 80}, {"h": "Name", "t": "text", "w": 160}, {"h": "Answers / notes", "t": "long", "w": 360}, {"h": "Rating", "t": "select", "w": 70, "o": ["1", "2", "3", "4", "5"]}, {"h": "Challenge", "t": "select", "w": 110, "o": ["None", "Keep", "Peremptory", "For cause", "Excused"]}, {"h": "By", "t": "select", "w": 80, "o": ["Us", "Them", "Court"]}, {"h": "Reason", "t": "long", "w": 240}]}, {"name": "Voir dire", "module": "voirdire", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 150, "o": ["Standard panel", "Case-specific", "Bench follow-up", "Cause challenge", "Their rehabilitation"]}, {"h": "Topic", "t": "text", "w": 150}, {"h": "Question", "t": "long", "w": 400}, {"h": "Listen for", "t": "long", "w": 260}, {"h": "Red flag", "t": "long", "w": 220}, {"h": "Applies to", "t": "select", "w": 90, "o": ["All", "Civil", "Criminal"]}, {"h": "Asked", "t": "check", "w": 60}, {"h": "Notes", "t": "long", "w": 240}]}, {"name": "Instructions", "module": "jury", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Instruction", "t": "long", "w": 320}, {"h": "Source", "t": "text", "w": 220}, {"h": "Proposed by", "t": "select", "w": 100, "o": ["Us", "Them", "Joint", "Court"]}, {"h": "Status", "t": "select", "w": 100, "o": ["Proposed", "Agreed", "Disputed", "Given", "Refused"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Speeches", "module": "speeches", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Speech", "t": "select", "w": 150, "o": ["Opening", "Closing", "Rebuttal", "Oral argument", "Mediation statement", "Allocution"]}, {"h": "Seq", "t": "number", "w": 50}, {"h": "Point", "t": "long", "w": 380}, {"h": "Support", "t": "text", "w": 220}, {"h": "Promise", "t": "check", "w": 70}, {"h": "Proved", "t": "select", "w": 80, "o": ["Yes", "Partly", "No", ""]}]}, {"name": "Pad", "module": "pad", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "Title", "t": "text", "w": 240}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Notes", "t": "long", "w": 480}, {"h": "Handwriting", "t": "text", "w": 240}, {"h": "Updated", "t": "text", "w": 140}]}, {"name": "Log", "module": "log", "cols": [{"h": "Timestamp", "t": "text", "w": 140}, {"h": "Day", "t": "text", "w": 60}, {"h": "Witness", "t": "ref", "w": 80}, {"h": "Type", "t": "select", "w": 130, "o": ["Note", "Ruling", "Objection", "Exhibit", "Use in closing", "Their promise", "To do"]}, {"h": "Entry", "t": "long", "w": 480}, {"h": "Flag", "t": "check", "w": 60}]}, {"name": "Negotiation", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Tool", "t": "select", "w": 160, "o": ["Accusation audit", "Calibrated question", "Label", "Black Swan", "BATNA", "WATNA", "Target", "Walk-away", "Concession plan", "Mediator point", "Term"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Damages", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Category", "t": "text", "w": 300}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Source / exhibit", "t": "text", "w": 200}, {"h": "Status", "t": "select", "w": 160, "o": ["Incurred", "Paid", "Credit", "Estimated", "Continuing", "Reference (not in total)"]}, {"h": "Notes", "t": "long", "w": 320}]}, {"name": "Offers", "module": "negotiation", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Date", "t": "date", "w": 100}, {"h": "From", "t": "text", "w": 120}, {"h": "Amount", "t": "money", "w": 120}, {"h": "Terms", "t": "long", "w": 320}, {"h": "Response / next move", "t": "long", "w": 320}]}, {"name": "Checklist", "module": "checklist", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Phase", "t": "select", "w": 130, "o": ["Client prep", "Witness prep", "Exhibits", "Logistics", "Bring to court", "Tech check", "Post-hearing"]}, {"h": "Item", "t": "long", "w": 420}, {"h": "Owner", "t": "text", "w": 90}, {"h": "Due", "t": "date", "w": 100}, {"h": "Done", "t": "check", "w": 60}]}, {"name": "Clips", "module": "exhibits", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Exhibit", "t": "text", "w": 80}, {"h": "File", "t": "text", "w": 200}, {"h": "Start", "t": "text", "w": 80}, {"h": "End", "t": "text", "w": 80}, {"h": "Label", "t": "long", "w": 320}, {"h": "Use", "t": "select", "w": 130, "o": ["Opening", "Direct", "Cross", "Impeachment", "Closing", "Mediation", "Reference"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Updates", "module": "dashboard", "cols": [{"h": "ID", "t": "text", "w": 60}, {"h": "Found", "t": "date", "w": 100}, {"h": "Source", "t": "text", "w": 220}, {"h": "Tab", "t": "text", "w": 120}, {"h": "Proposed change", "t": "long", "w": 420}, {"h": "Status", "t": "select", "w": 110, "o": ["Proposed", "Accepted", "Rejected", "Applied"]}, {"h": "Notes", "t": "long", "w": 260}]}, {"name": "Settings", "module": "settings", "cols": [{"h": "Module", "t": "text", "w": 140}, {"h": "Jury trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Bench trial", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Evidentiary hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Administrative hearing", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Immigration merits", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Mediation / settlement", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Oral argument", "t": "select", "w": 110, "o": ["Yes", "No"]}, {"h": "Sentencing", "t": "select", "w": 110, "o": ["Yes", "No"]}]}], "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"], "modules": [{"key": "dashboard", "label": "Dashboard", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "theory", "label": "Theory & theme", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "elements", "label": "Elements", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "chronology", "label": "Chronology", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "witnesses", "label": "Witnesses", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "exhibits", "label": "Exhibits", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Sentencing"]}, {"key": "law", "label": "Law & motions", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "objections", "label": "Objections", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Sentencing"]}, {"key": "voirdire", "label": "Voir dire", "forums": ["Jury trial"]}, {"key": "jury", "label": "Jury & strikes", "forums": ["Jury trial"]}, {"key": "speeches", "label": "Opening & closing", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "pad", "label": "Legal pad", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "log", "label": "Live log", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "negotiation", "label": "Mediation & damages", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Mediation / settlement"]}, {"key": "checklist", "label": "Checklist", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}, {"key": "client", "label": "Client view", "forums": ["Jury trial", "Bench trial", "Evidentiary hearing", "Administrative hearing", "Immigration merits", "Mediation / settlement", "Oral argument", "Sentencing"]}]};
 const TAB = Object.fromEntries(SCHEMA.tabs.map(t => [t.name, t]));
 const S = { cases: [], c: null, view: 'dashboard', sel: null, showAll: false, queue: [], busy: false, side: 'exhibits', day: '1', logType: 'Note', filters: {}, cache: false };
 const LS = { get(k){ try { return JSON.parse(localStorage.getItem('tn.'+k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('tn.'+k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem('tn.'+k); } catch(e){} } };
@@ -714,18 +756,27 @@ function modulesOn(){
     return m.forums.includes(f);
   });
 }
-const ICON = {voirdire:'🗣',dashboard:'🏛',theory:'💡',elements:'☑',chronology:'🗓',witnesses:'👤',exhibits:'📎',law:'§',objections:'⚖',jury:'👥',speeches:'🎤',log:'✎',negotiation:'🤝',checklist:'✓',client:'👪'};
+const ICON = {voirdire:'🗣',dashboard:'🏛',theory:'💡',elements:'☑',chronology:'🗓',witnesses:'👤',exhibits:'📎',law:'§',objections:'⚖',jury:'👥',speeches:'🎤',log:'✎',pad:'✍️',negotiation:'🤝',checklist:'✓',client:'👪'};
+/* colour-coded tabs, like the dividers in a paper trial binder */
+const TABGRP = { dashboard:'prep', gaps:'prep', week:'prep', theory:'prep', elements:'prep', chronology:'prep', law:'prep', witnesses:'people', voirdire:'people', jury:'people', exhibits:'evid', objections:'evid', speeches:'court', log:'court', pad:'court', negotiation:'resolve', checklist:'resolve', client:'resolve' };
+const GRPNAME = { prep:'Case prep', people:'People', evid:'Evidence', court:'In court', resolve:'Resolution' };
+function tc(key){ const g = TABGRP[key]; return g ? `--tc:var(--t-${g})` : ''; }
 function renderNav(){
-  const mods = modulesOn();
-  document.getElementById('nav').innerHTML = mods.map(m => `<button class="${S.view===m.key?'on':''}" onclick="go('${m.key}')"><span>${ICON[m.key]||'•'}</span>${esc(m.label)}</button>`).join('')
+  const mods = modulesOn(), order = ['prep','people','evid','court','resolve'];
+  const sorted = mods.slice().sort((a,b) => order.indexOf(TABGRP[a.key]||'prep') - order.indexOf(TABGRP[b.key]||'prep'));
+  let lastG = null;
+  document.getElementById('main').style.cssText = tc(S.view);
+  document.getElementById('tabbar').style.cssText = tc(S.view);
+  document.getElementById('nav').innerHTML = sorted.map(m => { const g = TABGRP[m.key]||'prep', head = g !== lastG ? `<div class="tabgrp" style="${tc(m.key)}">${GRPNAME[g]}</div>` : ''; lastG = g;
+      return head + `<button class="tab ${S.view===m.key?'on':''}" style="${tc(m.key)}" onclick="go('${m.key}')"><span>${ICON[m.key]||'•'}</span>${esc(m.label)}</button>`; }).join('')
     + `<div class="sep"></div><button onclick="S.showAll=!S.showAll;render()"><span>${S.showAll?'◉':'○'}</span>Show all modules</button>`
     + `<button onclick="window.open('${esc(S.c.url)}','_blank')"><span>▦</span>Open the Sheet</button>`;
-  const primary = ['dashboard','witnesses','exhibits','log'];
+  const primary = ['dashboard','witnesses','exhibits','pad'];
   document.getElementById('tabbar').innerHTML = primary.filter(k=>mods.some(m=>m.key===k)).map(k => { const m = SCHEMA.modules.find(x=>x.key===k); return `<button class="${S.view===k?'on':''}" onclick="go('${k}')"><i>${ICON[k]}</i>${esc(m.label.split(' ')[0])}</button>`; }).join('')
     + `<button onclick="openModules()"><i>☰</i>More</button>`;
 }
 function openModules(){
-  openModal(`<h2 style="margin-top:0">Go to</h2>` + modulesOn().map(m=>`<button class="btn" style="width:100%;text-align:left;margin:4px 0" onclick="closeModal();go('${m.key}')">${ICON[m.key]||''} ${esc(m.label)}</button>`).join('')
+  openModal(`<h2 style="margin-top:0">Go to</h2>` + modulesOn().map(m=>`<button class="btn" style="width:100%;text-align:left;margin:4px 0;border-left:5px solid var(--tc);${tc(m.key)}" onclick="closeModal();go('${m.key}')">${ICON[m.key]||''} ${esc(m.label)}</button>`).join('')
    + `<button class="btn" style="width:100%;margin-top:10px" onclick="S.showAll=!S.showAll;closeModal();render()">${S.showAll?'Show only this forum’s modules':'Show all modules'}</button>`);
 }
 const hist = [];
@@ -1091,6 +1142,236 @@ async function localKeep(no, name){
   } catch(e) { toast('Could not keep a copy: ' + (e.message || e), 5000); }
 }
 
+/* ---------- legal pad: type, write with Apple Pencil, or dictate, live in court or at a deposition ----------
+   Text saves to the Pad tab (one row per page of notes). Handwriting stays on this device as strokes and is saved
+   to Drive as page images (standalone app) or as a PDF (Google version). */
+const PAD = { k: null, mode: 'type', pages: [[]], page: 0, tool: 'pen', color: '#1b2a4a', undo: [], rec: null, listening: false, timer: null, dirtyInk: false, inkTimer: null, lastPen: 0 };
+const PAD_W = 1000, PAD_H = 1294;   // a legal-pad page in drawing units
+function padRow(){ return rows('Pad').find(r => r._k === PAD.k); }
+function padTime(){ return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace('AM','a.m.').replace('PM','p.m.'); }
+function padNew(witness){
+  const r = { ID: nextId('Pad','N'), Date: today(), Title: (witness ? (rows('Witnesses').find(w=>w.ID===witness)||{}).Name + ' — ' : '') + 'Notes ' + tlLabel(today()), Witness: witness || '', Notes: '', Handwriting: '', Updated: nowStamp() };
+  upsert('Pad', r); go('pad', r._k);
+}
+VIEWS.pad = (sel) => {
+  if (sel && rows('Pad').some(r => r._k === sel)) return padEditor(sel);
+  const list = rows('Pad').slice().sort((a,b) => String(b.Updated||b.Date).localeCompare(String(a.Updated||a.Date)));
+  return `<div class="row"><h1 class="grow">Legal pad</h1><button class="btn pri" onclick="padNew()">＋ New page of notes</button></div>
+    <p class="muted small">Your scratch pad for court and depositions, kept apart from the outlines. Type, write with Apple Pencil, or dictate; notes save to the case as you go and keep working with no connection. Flagged lines can go to the Live log in one tap.</p>${padReady()}
+    ${list.map(r=>`<div class="card tap row" onclick="go('pad','${r._k}')"><span class="date">${esc(tlLabel(r.Date))}</span><div class="grow"><div class="q">${esc(r.Title||'Notes')}</div><div class="muted small">${r.Witness?chipsW(r.Witness)+' ':''}${esc(String(r.Notes||'').replace(/\s+/g,' ').slice(0,140))}${r.Handwriting?' · ✏️ handwriting':''}</div></div></div>`).join('') || empty('No notes yet. Start a page before the hearing or deposition begins.')}`;
+};
+function padEditor(k){
+  if (PAD.k !== k) padOpen(k);
+  const r = padRow(), w = rows('Witnesses').find(x => x.ID === r.Witness);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const tags = [['⚑ OBJECTION','Objection'],['★ ADMISSION','Admission'],['⚠ IMPEACH','Impeach'],['→ FOLLOW UP','Follow up'],['Ⓡ CHECK RECORD','Check record'],['✎ LESSON','Lesson'],['📎 EX. ','Exhibit'],['p. __:__','Page:line']];
+  setTimeout(padMount, 0);
+  return `<div class="padwrap">
+   <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">
+     <button class="btn sm" onclick="padLeave()">‹ All notes</button>
+     <input class="padtitle grow" value="${esc(r.Title||'')}" onchange="setField('Pad','${k}','Title',this.value)" aria-label="Title">
+     <select class="btn sm" onchange="setField('Pad','${k}','Witness',this.value)" aria-label="Witness"><option value="">No witness</option>${rows('Witnesses').map(x=>`<option value="${esc(x.ID)}" ${x.ID===r.Witness?'selected':''}>${esc(x.ID+' '+x.Name)}</option>`).join('')}</select>
+     <span id="padsave" class="muted small"></span>
+   </div>
+   <div class="row noprint" style="flex-wrap:wrap;gap:6px;margin:8px 0">
+     <div class="seg">${[['type','⌨️ Type'],['write','✏️ Write'],['speak','🎤 Speak']].map(([m,l])=>`<button class="${PAD.mode===m?'on':''}" onclick="padMode('${m}')">${l}</button>`).join('')}</div>
+     <button class="btn sm" onclick="padInsert('[' + padTime() + '] ')">⏱ Time</button>
+     ${PAD.mode!=='write' ? tags.map(([t,l])=>`<button class="btn sm" onclick="padInsert('${t} ')">${l}</button>`).join('') : ''}
+     <button class="btn sm" onclick="padPdf()">Save as PDF</button>
+   </div>
+   <div class="padgrid ${w?'with-side':''}">
+     <div class="padmain">
+       ${PAD.mode==='write' ? `<div class="padtools noprint">${[['#1b2a4a','Black'],['#1d4ed8','Blue'],['#b3261e','Red']].map(([c,l])=>`<button class="pen ${PAD.tool==='pen'&&PAD.color===c?'on':''}" style="--c:${c}" title="${l} pen" onclick="PAD.tool='pen';PAD.color='${c}';render()"></button>`).join('')}
+          <button class="btn sm ${PAD.tool==='hl'?'pri':''}" onclick="PAD.tool='hl';render()">Highlighter</button><button class="btn sm ${PAD.tool==='erase'?'pri':''}" onclick="PAD.tool='erase';render()">Eraser</button>
+          <button class="btn sm" onclick="padUndo()">↶ Undo</button><span class="grow"></span>
+          <button class="btn sm" onclick="padPage(-1)" ${PAD.page?'':'disabled'}>‹</button><span class="small">Page ${PAD.page+1} of ${PAD.pages.length}</span><button class="btn sm" onclick="padPage(1)">${PAD.page<PAD.pages.length-1?'›':'＋ Page'}</button></div>
+          <div class="padink"><canvas id="padcv" width="${PAD_W}" height="${PAD_H}"></canvas></div>
+          <p class="muted small">Write with Apple Pencil; a finger or palm on the page is ignored while the Pencil is in use, so you can rest your hand. Pages save to the case automatically.</p>`
+       : `<textarea id="padta" class="padpaper" spellcheck="true" placeholder="Start typing. ⏱ Time stamps the line; the buttons above add tags. On the iPad keyboard, the microphone key dictates too." oninput="padTyped()">${esc(r.Notes||'')}</textarea>
+          ${PAD.mode==='speak' ? (SR ? `<div class="padmic"><button id="padmicbtn" class="btn ${PAD.listening?'bad':'pri'}" onclick="padListen()">${PAD.listening?'■ Stop dictation':'🎤 Start dictation'}</button><span id="padlive" class="muted"></span></div>
+              <p class="muted small">Dictation adds a time stamp after each pause. It is for your own spoken notes. Do not use it to capture testimony or argument in court without the judge’s permission, and at a deposition the court reporter’s transcript is the record. Your words are sent to Apple or Google to be turned into text.</p>`
+            : `<p class="card small">Live dictation is not available in this browser. Use the microphone key on the iPad keyboard while typing, or open the notebook in Safari or Chrome.</p>`) : ''}
+          <div id="padflagsbox">${padRefs(r.Notes)}${padFlags(r.Notes)}</div>`}
+     </div>
+     ${w ? padSide(w) : ''}
+   </div></div>`;
+}
+/** Beside the notes: the witness's outline and prior statements, to check an answer against what they said before. */
+function padSide(w){
+  const ps = rows('Prior statements').filter(p => p.Witness === w.ID), ol = rows('Outlines').filter(o => o.Witness === w.ID).sort((a,b)=>(+a.Seq||0)-(+b.Seq||0));
+  return `<div class="padside card"><div class="row"><b class="grow">${esc(w.Name)}</b><button class="chip" onclick="go('witnesses','${w._k}')">Open</button></div>
+    ${ps.length ? `<div class="muted small" style="margin-top:8px">Prior statements</div>${ps.map(p=>`<div class="padps"><div class="small muted">${esc(p.Form||'')} ${esc(p.Date||'')} ${esc(p.Pinpoint||'')} ${jumpBtn(p.Exhibit, p.Pinpoint)}</div>${esc(p.Statement)}</div>`).join('')}` : ''}
+    ${ol.length ? `<div class="muted small" style="margin-top:10px">Outline</div>${ol.map(o=>`<label class="padol"><input type="checkbox" ${yes(o.Done)?'checked':''} onchange="toggle('Outlines','${o._k}','Done')"> <span>${esc(o['Question / statement'])}</span></label>`).join('')}` : ''}
+    ${!ps.length && !ol.length ? '<p class="muted small">No outline or prior statements for this witness yet.</p>' : ''}</div>`;
+}
+/** Page:line or exhibit page references in the notes become jump buttons to the transcript or exhibit. */
+function padRefs(text){
+  const refs = []; String(text||'').replace(/\b(?:Ex\.?\s*([A-Z0-9-]+)\s*)?(?:p\.?\s*)?(\d{1,4}):(\d{1,2})\b/g, (m, ex, pg, ln) => { if (refs.length < 30) refs.push({ ex, pg, ln, m }); return m; });
+  const exs = refs.filter(r => r.ex && rows('Exhibits').some(x => x['No.'] === r.ex));
+  return exs.length ? `<div class="small muted noprint" style="margin-top:6px">Jump to: ${exs.map(r => jumpBtn(r.ex, r.pg + ':' + r.ln)).join(' ')}</div>` : '';
+}
+function padOpen(k){
+  padStopListen(); PAD.k = k; PAD.page = 0; PAD.undo = []; PAD.pages = [[]];
+  padInkLoad();
+}
+function padLeave(){ padFlushText(); padStopListen(); padInkSaveSoon(0); PAD.k = null; go('pad'); }
+function padMode(m){ padFlushText(); if (m !== 'speak') padStopListen(); PAD.mode = m; render(); }
+function padMount(){
+  const ta = document.getElementById('padta');
+  if (ta) { const d = LS.get('pad.' + S.c.id + '.' + PAD.k); if (d && d.t > Date.parse(String((padRow()||{}).Updated||'').replace(' ','T')||0) && d.v !== ta.value) ta.value = d.v; ta.scrollTop = ta.scrollHeight; }
+  const cv = document.getElementById('padcv'); if (cv) padInkMount(cv);
+}
+/* typing */
+function padTyped(){
+  const ta = document.getElementById('padta'); if (!ta) return;
+  LS.set('pad.' + S.c.id + '.' + PAD.k, { v: ta.value, t: Date.now() });
+  const el = document.getElementById('padsave'); if (el) el.textContent = 'Typing…';
+  clearTimeout(PAD.timer); PAD.timer = setTimeout(padFlushText, 2500);
+}
+function padFlushText(){
+  clearTimeout(PAD.timer); const ta = document.getElementById('padta'), r = padRow(); if (!ta || !r) return;
+  if (ta.value === (r.Notes || '')) return;
+  r.Notes = ta.value; r.Updated = nowStamp(); upsert('Pad', { _k: r._k, Notes: ta.value, Updated: r.Updated });
+  const el = document.getElementById('padsave'); if (el) el.textContent = navigator.onLine === false ? 'Saved on this device' : 'Saved';
+  const fb = document.getElementById('padflagsbox'); if (fb) fb.innerHTML = padRefs(ta.value) + padFlags(ta.value);
+}
+function padInsert(s){
+  if (PAD.mode === 'write') { toast('Switch to Type to add text'); return; }
+  const ta = document.getElementById('padta'); if (!ta) return;
+  const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, before = ta.value.slice(0, a);
+  const pre = before && !/\n$/.test(before) && /^(\[|⚑|★|⚠|→|📎|Ⓡ|✎)/.test(s) ? '\n' : '';
+  ta.value = before + pre + s + ta.value.slice(b); const pos = a + pre.length + s.length; ta.focus(); ta.setSelectionRange(pos, pos); padTyped();
+}
+/* dictation */
+function padListen(){ if (PAD.listening) return padStopListen(true); padStartListen(); }
+function padStartListen(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  const rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true;
+  let lastFinal = 0;
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript.trim(); if (!t) continue;
+      if (e.results[i].isFinal) { const stamp = Date.now() - lastFinal > 8000 ? '[' + padTime() + '] ' : ''; lastFinal = Date.now();
+        const ta = document.getElementById('padta'); if (ta) { const sep = ta.value && !/\s$/.test(ta.value) ? (stamp ? '\n' : ' ') : ''; ta.value += sep + stamp + t.charAt(0).toUpperCase() + t.slice(1); ta.scrollTop = ta.scrollHeight; padTyped(); } }
+      else interim += t + ' ';
+    }
+    const live = document.getElementById('padlive'); if (live) live.textContent = interim;
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('Allow the microphone for the notebook in Settings, or use the keyboard microphone key', 5000); padStopListen(true); } };
+  rec.onend = () => { if (PAD.listening && PAD.rec === rec) { try { rec.start(); } catch(e) { padStopListen(true); } } };   // Safari stops after a pause; keep going until Stop
+  try { rec.start(); PAD.rec = rec; PAD.listening = true; render(); } catch(e) { toast('Could not start dictation: ' + (e.message || e)); }
+}
+function padStopListen(redraw){ PAD.listening = false; const r = PAD.rec; PAD.rec = null; if (r) { try { r.stop(); } catch(e) {} } if (redraw) render(); }
+/* handwriting: pressure-sensitive strokes, kept on the device and saved to the case as page images */
+function padInkKey(){ return 'pad-ink.' + (S.c ? S.c.id : '') + '.' + PAD.k; }
+async function padInkLoad(){ try { const d = await LDB.get(padInkKey()); if (d && d.pages && PAD.k) { PAD.pages = d.pages; PAD.files = d.files || []; if (PAD.mode === 'write') render(); } else PAD.files = []; } catch(e) { PAD.files = []; } }
+function padInkMount(cv){
+  const ctx = cv.getContext('2d'); padRedraw(ctx);
+  let cur = null;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [ (e.clientX - b.left) * PAD_W / b.width, (e.clientY - b.top) * PAD_H / b.height, e.pressure || 0.5 ]; };
+  cv.onpointerdown = e => {
+    if (e.pointerType === 'pen') PAD.lastPen = Date.now();
+    else if (e.pointerType === 'touch' && Date.now() - PAD.lastPen < 15000) return;   // palm resting on the screen
+    if (e.pointerType === 'touch' && e.isPrimary === false) return;
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch(_) {}
+    if (PAD.tool === 'erase') { padErase(pt(e)); cur = { erase: true }; return; }
+    cur = { c: PAD.tool === 'hl' ? 'rgba(250,204,21,.38)' : PAD.color, w: PAD.tool === 'hl' ? 22 : 2.4, hl: PAD.tool === 'hl', p: [pt(e)] };
+    PAD.pages[PAD.page].push(cur);
+  };
+  cv.onpointermove = e => {
+    if (!cur) return; e.preventDefault();
+    if (cur.erase) return padErase(pt(e));
+    const ce = e.getCoalescedEvents ? e.getCoalescedEvents() : [], evs = ce.length ? ce : [e]; evs.forEach(ev => cur.p.push(pt(ev)));
+    padStroke(ctx, cur, cur.p.length - evs.length - 1);
+  };
+  cv.onpointerup = cv.onpointercancel = () => { if (cur) { PAD.undo = []; padInkSaveSoon(); } cur = null; };
+}
+function padPaper(ctx){
+  ctx.fillStyle = '#fdf6c3'; ctx.fillRect(0, 0, PAD_W, PAD_H);
+  ctx.strokeStyle = 'rgba(80,120,190,.35)'; ctx.lineWidth = 1.2; for (let y = 120; y < PAD_H; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(PAD_W, y); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(200,40,40,.55)'; ctx.lineWidth = 1.5; [96, 102].forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, PAD_H); ctx.stroke(); });
+}
+function padStroke(ctx, s, from){
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = s.c;
+  for (let i = Math.max(1, from || 1); i < s.p.length; i++) { const a = s.p[i-1], b = s.p[i];
+    ctx.lineWidth = s.hl ? s.w : s.w * (0.55 + (b[2] || 0.5) * 1.1); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  if (s.p.length === 1) { const a = s.p[0]; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(a[0], a[1], s.w * 0.6, 0, 7); ctx.fill(); }
+}
+function padRedraw(ctx){ padPaper(ctx); const pg = PAD.pages[PAD.page] || []; pg.filter(s => s.hl).forEach(s => padStroke(ctx, s, 1)); pg.filter(s => !s.hl).forEach(s => padStroke(ctx, s, 1)); }
+function padErase(p){
+  const pg = PAD.pages[PAD.page], before = pg.length;
+  PAD.pages[PAD.page] = pg.filter(s => !s.p.some(q => Math.hypot(q[0]-p[0], q[1]-p[1]) < 14));
+  if (PAD.pages[PAD.page].length !== before) { const cv = document.getElementById('padcv'); if (cv) padRedraw(cv.getContext('2d')); }
+}
+function padUndo(){ const pg = PAD.pages[PAD.page]; if (!pg.length) return; PAD.undo.push(pg.pop()); const cv = document.getElementById('padcv'); if (cv) padRedraw(cv.getContext('2d')); padInkSaveSoon(); }
+function padPage(d){ if (PAD.page + d >= PAD.pages.length) PAD.pages.push([]); PAD.page = Math.max(0, PAD.page + d); render(); }
+function padInkSaveSoon(ms){
+  PAD.dirtyInk = true; const el = document.getElementById('padsave'); if (el) el.textContent = 'Writing…';
+  clearTimeout(PAD.inkTimer); PAD.inkTimer = setTimeout(padInkSave, ms ?? 4000);
+}
+async function padInkSave(){
+  if (!PAD.k || !S.c) return; const key = padInkKey(), k = PAD.k, caseId = S.c.id;
+  try { await LDB.set(key, { pages: PAD.pages, files: PAD.files || [] }); } catch(e) {}
+  const el = document.getElementById('padsave'); if (el) el.textContent = 'Saved on this device';
+  if (typeof API === 'undefined' || !API.savePadPage || navigator.onLine === false) return;   // the Google version keeps handwriting on the device; Save as PDF puts it in Drive
+  try {
+    const files = PAD.files || [];
+    for (let i = 0; i < PAD.pages.length; i++) {
+      if (!PAD.pages[i].length && !files[i]) continue;
+      const blob = await padPageBlob(i);
+      const r = padRow(); const name = (r ? (r.Title || 'Notes') : 'Notes').replace(/[^\w .-]/g, '') + ' - page ' + (i + 1) + '.png';
+      const f = await API.savePadPage(caseId, files[i] || null, name, blob); files[i] = f.id;
+    }
+    PAD.files = files; await LDB.set(key, { pages: PAD.pages, files });
+    const links = files.filter(Boolean).map(id => 'https://drive.google.com/file/d/' + id + '/view').join(', ');
+    const r = rows('Pad').find(x => x._k === k); if (r && r.Handwriting !== links) { r.Handwriting = links; r.Updated = nowStamp(); upsert('Pad', { _k: k, Handwriting: links, Updated: r.Updated }); }
+    if (el) el.textContent = 'Saved';
+  } catch(e) { if (el) el.textContent = 'Saved on this device (Drive copy will retry)'; }
+}
+window.addEventListener('online', () => { if (PAD.k && PAD.dirtyInk) padInkSaveSoon(1000); });
+function padPageBlob(i){
+  const c = document.createElement('canvas'); c.width = PAD_W; c.height = PAD_H; const ctx = c.getContext('2d');
+  const keep = PAD.page; PAD.page = i; padRedraw(ctx); PAD.page = keep;
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+async function padPdf(){
+  padFlushText(); const r = padRow(); if (!r) return;
+  toast('Making the PDF…', 8000);
+  const imgs = []; for (let i = 0; i < PAD.pages.length; i++) if (PAD.pages[i].length) { const b = await padPageBlob(i); imgs.push(await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b); })); }
+  const w = rows('Witnesses').find(x => x.ID === r.Witness);
+  const html = `<html><head><meta charset="utf-8"><style>body{font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.4;margin:0.75in}h1{font-size:15pt;margin:0 0 4pt}.m{color:#444;font-size:10.5pt}pre{white-space:pre-wrap;font-family:inherit}img{width:100%;page-break-before:always}</style></head><body>
+    <div class="m">${esc(S.c.name)} · Attorney notes · Privileged and confidential attorney work product</div><h1>${esc(r.Title || 'Notes')}</h1>
+    <div class="m">${esc(tlLabel(r.Date))}${w ? ' · ' + esc(w.Name) : ''}</div><pre>${esc(r.Notes || '')}</pre>${imgs.map(s => `<img src="${s}">`).join('')}</body></html>`;
+  try { const out = await call('makePdf', S.c.id, (r.Title || 'Notes'), html); openModal(`<h2 style="margin-top:0">Notes saved as PDF</h2><p>${esc(out.name)} is in “Trial Notebook PDFs” in the case folder.</p><a class="btn pri" href="${esc(out.url)}" target="_blank">Open PDF</a> <button class="btn" onclick="closeModal()">Close</button>`); }
+  catch(e) { toast('Could not save the PDF: ' + (e.message || e)); }
+}
+
+/** Every flagged line on this page of notes, grouped, so objections, admissions and follow-ups are not lost after court. */
+const PAD_FLAGS = [['⚑ OBJECTION','Objections','Objection','bad'],['★ ADMISSION','Admissions','Use in closing','ok'],['⚠ IMPEACH','Impeachment','Note','warn'],['→ FOLLOW UP','Follow up','To do','acc'],['Ⓡ CHECK RECORD','Check against the record','Note',''],['✎ LESSON','Lessons learned','Note','']];
+function padFlags(text){
+  const lines = String(text||'').split('\n');
+  const groups = PAD_FLAGS.map(([t,l,type,cls]) => [l, type, cls, t, lines.filter(x => x.includes(t)).map(x => x.replace(t, '').replace(/^\s*[:\-–]?\s*/, '').trim()).filter(Boolean)]).filter(g => g[4].length);
+  if (!groups.length) return '';
+  const logged = new Set(rows('Log').map(r => String(r.Entry||'').trim()));
+  return `<div class="card padflags"><b>Flagged on this page</b>${groups.map(([l, type, cls, t, xs]) => `<div class="padflaghead"><span class="chip ${cls}">${esc(l)}</span> <span class="muted small">${xs.length}</span></div>${xs.map(x=>`<div class="padflag"><span class="grow">${esc(x)}</span>${logged.has(x) ? '<span class="muted small">in Live log</span>' : `<button class="chip noprint" onclick="padToLog(this, '${esc(type)}', ${esc(JSON.stringify(x)).replace(/'/g,'&#39;')})">→ Live log</button>`}</div>`).join('')}`).join('')}</div>`;
+}
+function padToLog(btn, type, entry){
+  const r = padRow(); upsert('Log', { Timestamp: nowStamp(), Day: S.day || '', Witness: r ? r.Witness || '' : '', Type: type, Entry: entry, Flag: type === 'Objection' || type === 'To do' ? 'Yes' : '' });
+  if (btn) btn.outerHTML = '<span class="muted small">in Live log</span>';
+}
+/** Before walking into court: is this case on the device, are edits saved, and what to bring as a backup. */
+function padReady(){
+  const saved = LS.get('saved.' + S.c.id), q = (S.queue || []).length, ext = rows('Exhibits').filter(x => typeof isExt === 'function' && isExt(x)).length;
+  const items = [
+    [!!saved, saved ? `Case and exhibits saved on this device (${esc(String(saved.at).slice(0,10))})` : 'Case not saved on this device yet', saved ? '' : (typeof saveForCourt === 'function' ? `<button class="chip" onclick="saveForCourt()">Save now</button>` : '<span class="muted small">use the standalone app’s ⋯ › Save this case for offline use</span>')],
+    [q === 0, q === 0 ? 'Every edit is saved to the Sheet' : q + ' edit' + (q>1?'s':'') + ' waiting to save; connect before you leave', ''],
+    [true, ext ? ext + ' exhibit' + (ext>1?'s are':' is') + ' on the external drive: bring it, or keep a copy on this device' : 'No exhibits rely on the external drive', ''],
+    [true, 'Charge the iPad, bring the charger and a cable, and print the witness packets as a paper backup', ''],
+  ];
+  return `<div class="card padready"><b>Ready for court?</b>${items.map(([ok, t, act]) => `<div class="row" style="gap:8px;margin-top:6px"><span>${ok ? '✅' : '⚠️'}</span><span class="grow small">${t}</span>${act}</div>`).join('')}</div>`;
+}
+
 /* full-screen presentation: one event at a time over a running timeline, for a judge, jury, mediator or client */
 const TP = { ev: [], i: 0, client: false };
 function tlPresent(startKey, client){
@@ -1221,7 +1502,7 @@ function witnessPage(id){
   const exh = rows('Exhibits').filter(x=>x['Sponsoring witness']===id);
   const els = rows('Elements').filter(e=>splitRefs(e.Witnesses).includes(id));
   return `<div class="row noprint"><button class="btn sm" onclick="back()">‹ Back</button></div>
-  <div class="row"><h1 class="grow">${esc(w.Name)}</h1><button class="btn sm noprint" onclick="witnessPacket('${esc(id)}')">Packet PDF</button>${editBtn('Witnesses',w._k)}</div>
+  <div class="row"><h1 class="grow">${esc(w.Name)}</h1><button class="btn sm noprint" onclick="padNew('${esc(w.ID)}')">✍️ Notes</button><button class="btn sm noprint" onclick="witnessPacket('${esc(id)}')">Packet PDF</button>${editBtn('Witnesses',w._k)}</div>
   <div class="muted">${esc(w.Side)} · ${esc(w.Role)}${w['Time est. (min)']?' · '+esc(w['Time est. (min)'])+' min':''}${w['Subpoena / status']?' · '+esc(w['Subpoena / status']):''}</div>
   ${w.Summary?`<div class="card q">${esc(w.Summary)}</div>`:''}
   ${w.Notes?`<div class="card ans">${esc(w.Notes)}</div>`:''}
